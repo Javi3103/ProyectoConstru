@@ -2,8 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { rutaInicio, useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
-import { MarcoPublico } from '../../components/Shell'
-import { Aviso, Boton, Campo, Encabezado, Tarjeta, mensajeDe } from '../../components/ui'
+import { CabeceraAuth, MarcoAuth } from '../../components/Shell'
+import { Requisitos, passwordSegura } from '../../components/Requisitos'
+import { Aviso, Boton, Campo, Encabezado, mensajeDe } from '../../components/ui'
 import type { LoginResponse } from '../../types'
 
 function Formulario({ onListo }: { onListo: (r: LoginResponse) => void }) {
@@ -15,7 +16,7 @@ function Formulario({ onListo }: { onListo: (r: LoginResponse) => void }) {
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
-    if (nueva.length < 8) return setError('La nueva contraseña debe tener al menos 8 caracteres.')
+    if (!passwordSegura(nueva)) return setError('La nueva contraseña no cumple los requisitos de seguridad.')
     if (nueva !== confirmar) return setError('Las contraseñas nuevas no coinciden.')
     setCargando(true); setError(null)
     try {
@@ -28,12 +29,14 @@ function Formulario({ onListo }: { onListo: (r: LoginResponse) => void }) {
   }
 
   return (
-    <form onSubmit={enviar} className="space-y-4" noValidate>
+    <form onSubmit={enviar} noValidate>
       {error && <Aviso>{error}</Aviso>}
       <Campo etiqueta="Contraseña actual" type="password" autoComplete="current-password" value={actual} onChange={(e) => setActual(e.target.value)} />
-      <Campo etiqueta="Nueva contraseña" type="password" autoComplete="new-password" value={nueva} onChange={(e) => setNueva(e.target.value)} ayuda="Mínimo 8 caracteres y distinta de la actual." />
-      <Campo etiqueta="Repite la nueva contraseña" type="password" autoComplete="new-password" value={confirmar} onChange={(e) => setConfirmar(e.target.value)} />
-      <Boton type="submit" cargando={cargando} disabled={!actual || !nueva}>Guardar contraseña</Boton>
+      <Campo etiqueta="Nueva contraseña" type="password" autoComplete="new-password" value={nueva} onChange={(e) => setNueva(e.target.value)} />
+      <Campo etiqueta="Confirmar nueva contraseña" type="password" autoComplete="new-password" value={confirmar} onChange={(e) => setConfirmar(e.target.value)}
+        error={confirmar && confirmar !== nueva ? 'Las contraseñas no coinciden.' : undefined} />
+      <Requisitos password={nueva} />
+      <Boton type="submit" className="btn-block" cargando={cargando} disabled={!actual || !passwordSegura(nueva) || nueva !== confirmar}>Guardar contraseña</Boton>
     </form>
   )
 }
@@ -52,19 +55,24 @@ export default function CambiarPassword() {
 
   if (obligatorio) {
     return (
-      <MarcoPublico titulo="Cambia tu contraseña" descripcion="Entraste con una contraseña temporal. Antes de continuar, elige una nueva.">
-        <Formulario onListo={onListo} />
-        <button onClick={() => salir()} className="mt-6 font-semibold text-petroleo hover:underline">Cerrar sesión</button>
-      </MarcoPublico>
+      <MarcoAuth pie={null}>
+        <div className="auth-card" style={{ maxWidth: 480 }}>
+          <CabeceraAuth etiqueta="Primer ingreso" titulo="Cambia tu contraseña" descripcion="Entraste con una contraseña temporal. Antes de continuar, define una nueva." />
+          <Formulario onListo={onListo} />
+          <div style={{ textAlign: 'center', marginTop: '1.25rem', fontSize: '0.85rem' }}>
+            <button className="link" onClick={() => salir()}>Cerrar sesión</button>
+          </div>
+        </div>
+      </MarcoAuth>
     )
   }
 
   return (
-    <>
-      <Encabezado titulo="Cambiar contraseña" />
-      <Tarjeta className="max-w-lg">
-        {listo ? <Aviso tipo="exito">Contraseña actualizada.</Aviso> : <Formulario onListo={onListo} />}
-      </Tarjeta>
-    </>
+    <div style={{ maxWidth: 520 }}>
+      <Encabezado titulo="Cambiar contraseña" descripcion="Actualiza la contraseña con la que ingresas a la plataforma." />
+      <div className="card">
+        {listo ? <Aviso tipo="success">✓ Contraseña actualizada correctamente.</Aviso> : <Formulario onListo={onListo} />}
+      </div>
+    </div>
   )
 }

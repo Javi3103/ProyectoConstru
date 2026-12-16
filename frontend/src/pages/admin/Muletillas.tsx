@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../../lib/api'
-import { Aviso, Boton, Campo, Cargando, Encabezado, Tarjeta, cx, mensajeDe, useApi } from '../../components/ui'
+import { Aviso, Boton, Cargando, Encabezado, cx, mensajeDe, useApi } from '../../components/ui'
 import type { Muletilla } from '../../types'
 
 export default function Muletillas() {
@@ -32,39 +32,40 @@ export default function Muletillas() {
   }
 
   const ordenadas = [...(lista.data ?? [])].sort((a, b) => Number(b.activa) - Number(a.activa) || a.palabra.localeCompare(b.palabra))
+  const activas = ordenadas.filter((m) => m.activa).length
 
   return (
-    <>
-      <Encabezado titulo="Muletillas" descripcion="Palabras y expresiones que el análisis cuenta como muletillas. Los cambios aplican a los análisis nuevos." />
-      <Tarjeta className="mb-6 max-w-xl">
-        <form onSubmit={agregar} className="flex flex-wrap items-end gap-3">
-          <Campo etiqueta="Nueva muletilla" maxLength={30} value={palabra} onChange={(e) => setPalabra(e.target.value)} className="min-w-56 flex-1" placeholder="por ejemplo: digamos" />
-          <Boton type="submit" cargando={cargando} disabled={!palabra.trim()}>Agregar</Boton>
+    <div style={{ maxWidth: 900 }}>
+      <Encabezado titulo="Catálogo de Muletillas" descripcion="Palabras y expresiones que el análisis cuenta como titubeo. Los cambios aplican a los análisis nuevos." />
+      {error && <Aviso>{error}</Aviso>}
+      <div className="card" style={{ marginBottom: '1.5rem' }}>
+        <form onSubmit={agregar} className="inline-row" style={{ alignItems: 'flex-end' }}>
+          <div className="form-group" style={{ flex: 1, minWidth: 220, marginBottom: 0 }}>
+            <label className="form-label" htmlFor="nueva">Nueva muletilla</label>
+            <input id="nueva" className="form-input" maxLength={30} placeholder="Ej. digamos" value={palabra} onChange={(e) => setPalabra(e.target.value)} />
+          </div>
+          <Boton type="submit" cargando={cargando} disabled={!palabra.trim()}>+ Agregar</Boton>
         </form>
-      </Tarjeta>
-      {error && <div className="mb-4"><Aviso>{error}</Aviso></div>}
-      {lista.cargando ? <Cargando /> : lista.error ? <Aviso>{lista.error}</Aviso> : (
-        <ul className="flex flex-wrap gap-2.5">
-          {ordenadas.map((m) => (
-            <li key={m.id_muletilla}>
-              <button
-                onClick={() => alternar(m)}
-                disabled={ocupado === m.id_muletilla}
-                aria-pressed={m.activa}
-                title={m.activa ? 'Activa: clic para desactivar' : 'Inactiva: clic para activar'}
-                className={cx(
-                  'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[15px] font-medium transition-colors',
-                  m.activa ? 'border-resaltador bg-resaltador-claro hover:bg-resaltador/40' : 'border-linea bg-superficie text-suave line-through hover:border-tinta/30',
-                )}
-              >
-                {m.palabra}
-                <span className="sr-only">{m.activa ? '(activa)' : '(inactiva)'}</span>
+      </div>
+      <div className="card">
+        <div className="card-header-clean">
+          <div>
+            <h2 className="card-title">Muletillas registradas</h2>
+            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Pulsa una para activarla o desactivarla. Las tachadas no se detectan.</p>
+          </div>
+          {lista.data && <span className="badge badge-blue">{activas} activas de {ordenadas.length}</span>}
+        </div>
+        {lista.cargando ? <Cargando /> : lista.error ? <Aviso>{lista.error}</Aviso> : (
+          <div className="inline-row" style={{ gap: '0.5rem' }}>
+            {ordenadas.map((m) => (
+              <button key={m.id_muletilla} className={cx('pill-toggle', m.activa ? 'pill-on' : 'pill-off')} aria-pressed={m.activa}
+                disabled={ocupado === m.id_muletilla} onClick={() => alternar(m)} title={m.activa ? 'Activa: clic para desactivar' : 'Inactiva: clic para activar'}>
+                {m.palabra}<span className="sr-only">{m.activa ? ' (activa)' : ' (inactiva)'}</span>
               </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="mt-4 text-sm text-suave">Las resaltadas se detectan; las tachadas están desactivadas. Pulsa una para cambiarla.</p>
-    </>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
   )
 }

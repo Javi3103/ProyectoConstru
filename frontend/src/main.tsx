@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import App from './App'
-import './index.css'
+import './styles/prototipo.css'
+import './styles/app.css'
+import './styles/tema.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,0 +1,94 @@
+/* Página de inicio. Lo memorable es la hoja de evaluación del hero:
+   el resaltador recorre las muletillas una sola vez al cargar. Lo demás, sobrio. */
+
+.ini { background: var(--lienzo); min-height: 100dvh; }
+
+/* Barra superior sobre tinta, continúa en el hero */
+.ini-barra {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem clamp(1.25rem, 5vw, 4rem); background: var(--tinta);
+}
+.ini-barra .brand { color: #fff; }
+.ini-barra-acciones { display: flex; align-items: center; gap: 1rem; }
+.ini-enlace { color: rgba(255, 255, 255, 0.8); font-weight: 600; font-size: 0.95rem; min-height: 44px; display: inline-flex; align-items: center; }
+.ini-enlace:hover { color: #fff; text-decoration: underline; }
+
+/* Hero */
+.ini-hero {
+  background: var(--tinta); color: #fff;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center;
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.25rem, 5vw, 4rem) clamp(3.5rem, 8vw, 6.5rem);
+}
+.ini-hero h1 {
+  color: #fff; font-family: var(--font-titulo); font-weight: 800;
+  font-size: clamp(2.4rem, 5.2vw, 4.1rem); line-height: 1.02; letter-spacing: -0.025em; max-width: 13ch;
+}
+.ini-hero-texto > p { margin-top: 1.5rem; font-size: 1.15rem; line-height: 1.6; color: rgba(255, 255, 255, 0.75); max-width: 34rem; }
+.ini-hero-acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
+.ini-hero-acciones .btn { min-height: 48px; padding: 0 1.4rem; font-size: 1rem; }
+.ini-btn-claro { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+.ini-btn-claro:hover { border-color: #fff; background: rgba(255, 255, 255, 0.06); }
+
+/* Hoja de evaluación */
+.ini-hoja {
+  background: #fff; color: var(--tinta); border-radius: 16px; padding: clamp(1.25rem, 3vw, 2rem);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.55); transform: rotate(-1.2deg);
+}
+.ini-hoja-pregunta { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--linea); }
+.ini-hoja-pregunta p { font-family: var(--font-titulo); font-weight: 700; font-size: 1.15rem; line-height: 1.3; }
+.ini-hoja-transcripcion { margin: 1.1rem 0 1.4rem; font-size: 1.05rem; line-height: 1.9; color: #34445c; }
+.ini-marca {
+  color: var(--tinta); font-weight: 600; padding: 0 2px; border-radius: 3px;
+  background-image: linear-gradient(transparent 12%, var(--resaltador) 12%, var(--resaltador) 88%, transparent 88%);
+  background-repeat: no-repeat; background-size: 0% 100%; background-color: transparent;
+  animation: ini-barrido 0.45s ease-out forwards;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+@keyframes ini-barrido { to { background-size: 100% 100%; } }
+.ini-hoja-datos { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--linea); padding-top: 1rem; }
+.ini-hoja-datos div { display: flex; flex-direction: column; gap: 0.15rem; }
+.ini-hoja-datos div + div { border-left: 1px solid var(--linea); padding-left: 1rem; }
+.ini-hoja-datos span { font-size: 0.85rem; color: var(--suave); }
+.ini-hoja-datos strong { font-family: var(--font-titulo); font-size: 1.8rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.ini-hoja-datos small { font-size: 0.85rem; font-weight: 500; color: var(--suave); }
+.ini-dato-marca { align-self: flex-start; background: linear-gradient(transparent 15%, var(--resaltador) 15%, var(--resaltador) 85%, transparent 85%); padding: 0 4px; }
+
+/* Secciones */
+.ini-seccion { padding: clamp(3rem, 7vw, 5.5rem) clamp(1.25rem, 5vw, 4rem); }
+.ini-seccion-blanca { background: #fff; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.ini-seccion h2 { font-family: var(--font-titulo); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; letter-spacing: -0.015em; }
+.ini-angosto { max-width: 72rem; margin: 0 auto; }
+.ini-seccion > h2 { max-width: 72rem; margin: 0 auto; }
+.ini-lead { margin-top: 0.6rem; font-size: 1.08rem; color: var(--suave); max-width: 40rem; }
+
+/* Pasos: secuencia real, por eso numerados */
+.ini-pasos { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; max-width: 72rem; margin: 2.25rem auto 0; counter-reset: none; }
+.ini-pasos li { border-top: 3px solid var(--tinta); padding-top: 1.25rem; }
+.ini-paso-num { display: inline-flex; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; border-radius: 50%; background: var(--petroleo); color: #fff; font-family: var(--font-titulo); font-weight: 700; margin-bottom: 0.9rem; }
+.ini-pasos h3 { font-family: var(--font-titulo); font-size: 1.2rem; margin-bottom: 0.4rem; }
+.ini-pasos p { color: var(--suave); }
+
+/* Pesos del puntaje */
+.ini-barra-pesos { display: flex; height: 18px; border-radius: 9px; overflow: hidden; margin: 2rem 0 1.5rem; gap: 3px; }
+.ini-pesos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+.ini-pesos dt { font-weight: 600; display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.ini-pesos dt strong { font-family: var(--font-titulo); }
+.ini-pesos dd { margin-top: 0.3rem; color: var(--suave); font-size: 0.95rem; }
+.ini-punto { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+
+.ini-pie { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 2rem clamp(1.25rem, 5vw, 4rem); font-size: 0.9rem; color: var(--suave); }
+
+@media (max-width: 960px) {
+  .ini-hero { grid-template-columns: 1fr; }
+  .ini-hoja { transform: none; }
+  .ini-pasos { grid-template-columns: 1fr; gap: 1.75rem; }
+  .ini-pesos { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .ini-pesos { grid-template-columns: 1fr; }
+  .ini-barra-acciones .ini-enlace { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ini-marca { animation: none; background-size: 100% 100%; }
+}

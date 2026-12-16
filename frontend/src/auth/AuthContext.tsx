@@ -119,5 +119,5 @@ export function useAuth(): AuthValue {
 export function rutaInicio(u: UsuarioInfo | null): string {
   if (!u) return '/login'
   if (u.debeCambiarPassword) return '/cambiar-password'
-  return u.rol === 'POSTULANTE' ? '/practicar' : u.rol === 'RECLUTADOR' ? '/propuestas' : '/admin'
+  return u.rol === 'POSTULANTE' ? '/postulante' : u.rol === 'RECLUTADOR' ? '/reclutador' : '/admin'
 }

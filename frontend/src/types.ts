@@ -79,8 +79,6 @@ export interface Practica {
   enunciado_pregunta: string
   fecha_inicio: string
   duracion_seg: number | null
-  nerviosismo_antes: number | null
-  nerviosismo_despues: number | null
   puntaje_general: number | null
   palabras_por_min: number | null
   muletillas_por_min: number | null
@@ -94,6 +92,8 @@ export interface PracticaIniciada extends Practica {
   limites_grabacion: { min_seg: number; max_seg: number }
   analisis_restantes_hoy: number
 }
+export interface PreguntaSugerida { id: string; tipo: Tipo; enunciado: string; nivel: Nivel; tiempoMinSeg: number; tiempoMaxSeg: number }
+
 export interface PuntoProgreso {
   id_practica: string
   fecha: string
@@ -101,8 +101,6 @@ export interface PuntoProgreso {
   puntaje_general: number
   muletillas_por_min: number
   palabras_por_min: number
-  nerviosismo_antes: number | null
-  nerviosismo_despues: number | null
 }
 export interface Progreso {
   tipo: string | null

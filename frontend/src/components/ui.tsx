@@ -1,49 +1,31 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
-import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react'
-import { etiquetaEstado } from '../lib/format'
 import { ApiError, api, type ApiOptions } from '../lib/api'
+import { etiquetaEstado } from '../lib/format'
 
-const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
-export { cx }
+export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
-type Variante = 'primario' | 'secundario' | 'peligro' | 'fantasma'
-const VARIANTES: Record<Variante, string> = {
-  primario: 'bg-petroleo text-white hover:bg-petroleo-oscuro disabled:bg-petroleo/50',
-  secundario: 'bg-superficie text-tinta border border-linea hover:border-tinta/40 disabled:text-suave',
-  peligro: 'bg-peligro text-white hover:bg-peligro/90 disabled:bg-peligro/50',
-  fantasma: 'text-tinta hover:bg-tinta/5 disabled:text-suave',
-}
+type Variante = 'primary' | 'outline' | 'dark' | 'danger' | 'success'
 
-export function Boton({ variante = 'primario', cargando, children, className, disabled, ...rest }:
-  ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante; cargando?: boolean }) {
+export function Boton({ variante = 'primary', sm, cargando, className, children, disabled, ...rest }:
+  ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante; sm?: boolean; cargando?: boolean }) {
   return (
-    <button
-      {...rest}
-      disabled={disabled || cargando}
-      aria-busy={cargando || undefined}
-      className={cx('inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-[15px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed', VARIANTES[variante], className)}
-    >
-      {cargando && <Loader2 className="size-4 animate-spin" aria-hidden />}
+    <button {...rest} disabled={disabled || cargando} aria-busy={cargando || undefined}
+      className={cx('btn', `btn-${variante}`, sm && 'btn-sm', className)}>
+      {cargando && <span className="spinner" style={{ width: 14, height: 14 }} aria-hidden />}
       {children}
     </button>
   )
 }
 
-interface CampoBase { etiqueta: string; ayuda?: ReactNode; error?: string }
+interface CampoBase { etiqueta: string; ayuda?: ReactNode; error?: string; className?: string }
 
 export function Campo({ etiqueta, ayuda, error, className, ...rest }: CampoBase & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId()
   return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{etiqueta}</label>
-      <input
-        id={id}
-        {...rest}
-        aria-invalid={!!error || undefined}
-        aria-describedby={error || ayuda ? `${id}-d` : undefined}
-        className={cx('min-h-11 w-full rounded-lg border bg-superficie px-3 text-[15px] placeholder:text-suave/70', error ? 'border-peligro' : 'border-linea focus:border-petroleo')}
-      />
-      {(error || ayuda) && <p id={`${id}-d`} className={cx('mt-1 text-sm', error ? 'text-peligro' : 'text-suave')}>{error ?? ayuda}</p>}
+    <div className={cx('form-group', className)}>
+      <label className="form-label" htmlFor={id}>{etiqueta}</label>
+      <input id={id} {...rest} className={cx('form-input', error && 'invalid')} aria-invalid={!!error || undefined} aria-describedby={error || ayuda ? `${id}-d` : undefined} />
+      {(error || ayuda) && <div id={`${id}-d`} className={error ? 'field-error' : 'field-help'}>{error ?? ayuda}</div>}
     </div>
   )
 }
@@ -51,17 +33,10 @@ export function Campo({ etiqueta, ayuda, error, className, ...rest }: CampoBase 
 export function AreaTexto({ etiqueta, ayuda, error, className, ...rest }: CampoBase & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const id = useId()
   return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{etiqueta}</label>
-      <textarea
-        id={id}
-        rows={3}
-        {...rest}
-        aria-invalid={!!error || undefined}
-        aria-describedby={error || ayuda ? `${id}-d` : undefined}
-        className={cx('w-full rounded-lg border bg-superficie px-3 py-2.5 text-[15px]', error ? 'border-peligro' : 'border-linea focus:border-petroleo')}
-      />
-      {(error || ayuda) && <p id={`${id}-d`} className={cx('mt-1 text-sm', error ? 'text-peligro' : 'text-suave')}>{error ?? ayuda}</p>}
+    <div className={cx('form-group', className)}>
+      <label className="form-label" htmlFor={id}>{etiqueta}</label>
+      <textarea id={id} {...rest} className={cx('form-textarea', error && 'invalid')} aria-invalid={!!error || undefined} aria-describedby={error || ayuda ? `${id}-d` : undefined} />
+      {(error || ayuda) && <div id={`${id}-d`} className={error ? 'field-error' : 'field-help'}>{error ?? ayuda}</div>}
     </div>
   )
 }
@@ -69,86 +44,106 @@ export function AreaTexto({ etiqueta, ayuda, error, className, ...rest }: CampoB
 export function Selector({ etiqueta, ayuda, error, className, children, ...rest }: CampoBase & SelectHTMLAttributes<HTMLSelectElement>) {
   const id = useId()
   return (
-    <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{etiqueta}</label>
-      <select id={id} {...rest} className={cx('min-h-11 w-full rounded-lg border bg-superficie px-3 text-[15px]', error ? 'border-peligro' : 'border-linea focus:border-petroleo')}>
-        {children}
-      </select>
-      {(error || ayuda) && <p className={cx('mt-1 text-sm', error ? 'text-peligro' : 'text-suave')}>{error ?? ayuda}</p>}
+    <div className={cx('form-group', className)}>
+      <label className="form-label" htmlFor={id}>{etiqueta}</label>
+      <select id={id} {...rest} className={cx('form-select', error && 'invalid')}>{children}</select>
+      {(error || ayuda) && <div className={error ? 'field-error' : 'field-help'}>{error ?? ayuda}</div>}
     </div>
   )
 }
 
-export function Aviso({ tipo = 'error', children, onCerrar }: { tipo?: 'error' | 'exito' | 'info'; children: ReactNode; onCerrar?: () => void }) {
-  const estilos = { error: 'bg-peligro-claro text-peligro border-peligro/30', exito: 'bg-exito-claro text-exito border-exito/30', info: 'bg-petroleo-claro text-petroleo-oscuro border-petroleo/30' }[tipo]
-  const Icono = tipo === 'exito' ? CheckCircle2 : AlertCircle
+export function Aviso({ tipo = 'error', children, onCerrar }: { tipo?: 'error' | 'success' | 'info' | 'warning'; children: ReactNode; onCerrar?: () => void }) {
   return (
-    <div role={tipo === 'error' ? 'alert' : 'status'} className={cx('flex items-start gap-2.5 rounded-lg border px-3.5 py-3 text-[15px]', estilos)}>
-      <Icono className="mt-0.5 size-5 shrink-0" aria-hidden />
-      <div className="flex-1">{children}</div>
-      {onCerrar && (
-        <button onClick={onCerrar} aria-label="Cerrar aviso" className="-m-1 rounded p-1 hover:bg-black/5"><X className="size-4" /></button>
+    <div className={`alert alert-${tipo}`} role={tipo === 'error' ? 'alert' : 'status'}>
+      <div>{children}</div>
+      {onCerrar && <button className="alert-close" onClick={onCerrar} aria-label="Cerrar aviso">✕</button>}
+    </div>
+  )
+}
+
+const BADGE_ESTADO: Record<string, string> = {
+  analizada: 'badge-green', activa: 'badge-green', aprobada: 'badge-green',
+  pendiente_analisis: 'badge-amber', en_revision: 'badge-amber', pendiente_verificacion: 'badge-amber', grabando: 'badge-gray',
+  fallida: 'badge-rose', rechazada: 'badge-rose', deshabilitada: 'badge-rose', bloqueada: 'badge-rose', desactivada: 'badge-gray',
+}
+export function Estado({ estado }: { estado: string }) {
+  return <span className={cx('badge', BADGE_ESTADO[estado] ?? 'badge-gray')}>{etiquetaEstado(estado)}</span>
+}
+
+const BADGE_TIPO: Record<string, string> = { 'Técnica': 'badge-blue', Conductual: 'badge-green', Situacional: 'badge-amber' }
+export function TipoBadge({ nombre }: { nombre: string }) {
+  return <span className={cx('badge', BADGE_TIPO[nombre] ?? 'badge-gray')}>{nombre}</span>
+}
+
+export function Encabezado({ titulo, descripcion, acciones }: { titulo: string; descripcion?: ReactNode; acciones?: ReactNode }) {
+  return (
+    <div className="page-head">
+      <div>
+        <h1 className="page-title">{titulo}</h1>
+        {descripcion && <p className="page-description">{descripcion}</p>}
+      </div>
+      {acciones && <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>{acciones}</div>}
+    </div>
+  )
+}
+
+export function Metrica({ titulo, valor, unidad, pista, color, colorPista }: { titulo: string; valor: ReactNode; unidad?: string; pista?: ReactNode; color?: string; colorPista?: string }) {
+  return (
+    <div className="metric-box">
+      <div className="metric-title">{titulo}</div>
+      <div className="metric-value num" style={color ? { color } : undefined}>
+        {valor}{unidad && <span style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--text-muted)' }}> {unidad}</span>}
+      </div>
+      {pista && <div className="metric-hint" style={colorPista ? { color: colorPista } : undefined}>{pista}</div>}
+    </div>
+  )
+}
+
+export function Cargando({ texto = 'Cargando…' }: { texto?: string }) {
+  return <div className="loading" role="status"><span className="spinner" aria-hidden /> {texto}</div>
+}
+
+export function Vacio({ titulo, children, accion }: { titulo: string; children?: ReactNode; accion?: ReactNode }) {
+  return (
+    <div className="empty-state">
+      <strong>{titulo}</strong>
+      {children}
+      {accion && <div style={{ marginTop: '1rem' }}>{accion}</div>}
+    </div>
+  )
+}
+
+/** Paginación con el estilo del prototipo ("Mostrando 1 - 10 de 24"). */
+export function Paginacion({ page, size, total, onPage, nombre = 'registros' }: { page: number; size: number; total: number; onPage: (p: number) => void; nombre?: string }) {
+  const paginas = Math.max(1, Math.ceil(total / size))
+  if (total === 0) return null
+  const desde = page * size + 1
+  const hasta = Math.min(total, (page + 1) * size)
+  const numeros: (number | '…')[] = []
+  for (let i = 0; i < paginas; i++) {
+    if (i === 0 || i === paginas - 1 || Math.abs(i - page) <= 1) numeros.push(i)
+    else if (numeros[numeros.length - 1] !== '…') numeros.push('…')
+  }
+  return (
+    <div className="pagination-wrap">
+      <div>Mostrando <strong>{desde} - {hasta}</strong> de <strong>{total}</strong> {nombre}</div>
+      {paginas > 1 && (
+        <ul className="pagination" aria-label="Paginación">
+          <li><button className={cx('page-btn', page === 0 && 'disabled')} disabled={page === 0} onClick={() => onPage(page - 1)}>Anterior</button></li>
+          {numeros.map((n, i) => (
+            <li key={i}>{n === '…'
+              ? <span className="page-btn disabled">…</span>
+              : <button className={cx('page-btn', n === page && 'active')} aria-current={n === page ? 'page' : undefined} onClick={() => onPage(n)}>{n + 1}</button>}
+            </li>
+          ))}
+          <li><button className={cx('page-btn', page >= paginas - 1 && 'disabled')} disabled={page >= paginas - 1} onClick={() => onPage(page + 1)}>Siguiente</button></li>
+        </ul>
       )}
     </div>
   )
 }
 
-const ESTADO_COLOR: Record<string, string> = {
-  analizada: 'bg-exito-claro text-exito', activa: 'bg-exito-claro text-exito', aprobada: 'bg-exito-claro text-exito',
-  pendiente_analisis: 'bg-resaltador-claro text-[#7a5b10]', en_revision: 'bg-resaltador-claro text-[#7a5b10]', pendiente_verificacion: 'bg-resaltador-claro text-[#7a5b10]', grabando: 'bg-resaltador-claro text-[#7a5b10]',
-  fallida: 'bg-peligro-claro text-peligro', rechazada: 'bg-peligro-claro text-peligro', deshabilitada: 'bg-peligro-claro text-peligro', bloqueada: 'bg-peligro-claro text-peligro',
-  desactivada: 'bg-tinta/8 text-suave',
-}
-export function Estado({ estado }: { estado: string }) {
-  return <span className={cx('inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-semibold', ESTADO_COLOR[estado] ?? 'bg-tinta/8 text-suave')}>{etiquetaEstado(estado)}</span>
-}
-
-export function Tarjeta({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx('rounded-xl border border-linea bg-superficie p-5 sm:p-6', className)}>{children}</section>
-}
-
-export function Encabezado({ titulo, descripcion, acciones }: { titulo: string; descripcion?: ReactNode; acciones?: ReactNode }) {
-  return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="max-w-2xl">
-        <h1 className="text-[28px] font-bold sm:text-[32px]">{titulo}</h1>
-        {descripcion && <p className="mt-1.5 text-suave">{descripcion}</p>}
-      </div>
-      {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
-    </header>
-  )
-}
-
-export function Cargando({ texto = 'Cargando…' }: { texto?: string }) {
-  return (
-    <div role="status" className="flex items-center gap-2 py-10 text-suave">
-      <Loader2 className="size-5 animate-spin" aria-hidden /> {texto}
-    </div>
-  )
-}
-
-export function Vacio({ titulo, children, accion }: { titulo: string; children?: ReactNode; accion?: ReactNode }) {
-  return (
-    <div className="rounded-xl border border-dashed border-linea bg-superficie/60 px-6 py-10 text-center">
-      <p className="font-titulo text-lg font-semibold">{titulo}</p>
-      {children && <p className="mx-auto mt-1 max-w-md text-suave">{children}</p>}
-      {accion && <div className="mt-4">{accion}</div>}
-    </div>
-  )
-}
-
-export function Paginacion({ page, totalPages, onPage }: { page: number; totalPages: number; onPage: (p: number) => void }) {
-  if (totalPages <= 1) return null
-  return (
-    <nav aria-label="Paginación" className="mt-4 flex items-center justify-between gap-3">
-      <Boton variante="secundario" disabled={page === 0} onClick={() => onPage(page - 1)}>Anterior</Boton>
-      <span className="num text-sm text-suave">Página {page + 1} de {totalPages}</span>
-      <Boton variante="secundario" disabled={page >= totalPages - 1} onClick={() => onPage(page + 1)}>Siguiente</Boton>
-    </nav>
-  )
-}
-
-export function Dialogo({ abierto, titulo, onCerrar, children }: { abierto: boolean; titulo: string; onCerrar: () => void; children: ReactNode }) {
+export function Modal({ abierto, titulo, onCerrar, children, ancho = 520 }: { abierto: boolean; titulo: string; onCerrar: () => void; children: ReactNode; ancho?: number }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -157,20 +152,15 @@ export function Dialogo({ abierto, titulo, onCerrar, children }: { abierto: bool
     if (!abierto && d.open) d.close()
   }, [abierto])
   return (
-    <dialog
-      ref={ref}
-      onClose={onCerrar}
-      aria-labelledby="dlg-titulo"
-      className="m-auto w-[min(640px,calc(100vw-2rem))] rounded-xl border border-linea bg-superficie p-0 text-tinta backdrop:bg-tinta/50"
-    >
+    <dialog ref={ref} className="modal-box-clean" style={{ maxWidth: ancho, width: 'calc(100% - 2rem)' }} onClose={onCerrar} aria-labelledby="modal-titulo">
       {abierto && (
-        <div className="max-h-[85vh] overflow-y-auto p-6">
-          <div className="mb-4 flex items-start justify-between gap-4">
-            <h2 id="dlg-titulo" className="text-xl font-bold">{titulo}</h2>
-            <button onClick={onCerrar} aria-label="Cerrar" className="-m-1 rounded-lg p-2 hover:bg-tinta/5"><X className="size-5" /></button>
+        <>
+          <div className="modal-header-clean">
+            <h3 id="modal-titulo" style={{ fontSize: '1.15rem', fontWeight: 700 }}>{titulo}</h3>
+            <button className="modal-close" onClick={onCerrar} aria-label="Cerrar">✕</button>
           </div>
           {children}
-        </div>
+        </>
       )}
     </dialog>
   )
@@ -183,7 +173,7 @@ export function useApi<T>(path: string | null, opts?: ApiOptions, deps: unknown[
   const [cargando, setCargando] = useState(!!path)
   const [v, setV] = useState(0)
   useEffect(() => {
-    if (!path) return
+    if (!path) { setCargando(false); return }
     const ctrl = new AbortController()
     setCargando(true)
     setError(null)
@@ -201,12 +191,12 @@ export function mensajeDe(e: unknown): string {
   return e instanceof ApiError ? e.message : 'Ocurrió un error inesperado.'
 }
 
-export function Metrica({ etiqueta, valor, detalle }: { etiqueta: string; valor: ReactNode; detalle?: ReactNode }) {
-  return (
-    <div className="rounded-xl border border-linea bg-superficie p-4">
-      <p className="text-sm text-suave">{etiqueta}</p>
-      <p className="num mt-1 font-titulo text-[28px] font-bold leading-none">{valor}</p>
-      {detalle && <p className="mt-1.5 text-sm text-suave">{detalle}</p>}
-    </div>
-  )
+export function colorPuntaje(p: number | null | undefined): string {
+  if (p == null) return 'var(--text-muted)'
+  return p >= 80 ? 'var(--success)' : p >= 70 ? 'var(--primary)' : p >= 60 ? 'var(--warning)' : 'var(--danger)'
+}
+
+/** Lista de conceptos escrita separada por comas → lista limpia y sin repetidos. */
+export function parsearConceptos(texto: string): string[] {
+  return [...new Set(texto.split(',').map((c) => c.trim().toLowerCase()).filter(Boolean))]
 }

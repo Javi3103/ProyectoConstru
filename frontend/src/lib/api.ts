@@ -1,4 +1,4 @@
-export const API_URL: string = (import.meta.env?.VITE_API_URL as string | undefined) ?? 'https://localhost:8443'
+export const API_URL: string = (import.meta.env?.VITE_API_URL as string | undefined) ?? ''
 
 export class ApiError extends Error {
   status: number
@@ -38,8 +38,9 @@ function buildUrl(path: string, query?: Query) {
 }
 
 const MENSAJES: Record<number, string> = {
-  0: 'No se pudo conectar con el servidor. Revisa que el backend esté encendido y que aceptaste su certificado.',
+  0: 'No se pudo conectar con el servidor. Revisa que el backend esté encendido.',
   413: 'El audio supera el tamaño permitido.',
+  500: 'El servidor no respondió. Revisa que el backend esté encendido.',
   429: 'Demasiadas peticiones seguidas. Espera un minuto e inténtalo de nuevo.',
   502: 'Un servicio interno no respondió. Intenta de nuevo en unos segundos.',
   503: 'El servicio no está disponible en este momento.',

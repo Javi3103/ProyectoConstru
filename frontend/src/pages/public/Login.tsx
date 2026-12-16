@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { rutaInicio, useAuth } from '../../auth/AuthContext'
 import { API_URL, ApiError, api } from '../../lib/api'
-import { MarcoPublico } from '../../components/Shell'
+import { CabeceraAuth, MarcoAuth } from '../../components/Shell'
 import { Aviso, Boton, Campo, mensajeDe } from '../../components/ui'
 import type { LoginResponse } from '../../types'
 
@@ -11,9 +11,7 @@ export default function Login() {
   const nav = useNavigate()
   const [correo, setCorreo] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [sinConexion, setSinConexion] = useState(false)
-  const [sinVerificar, setSinVerificar] = useState(false)
+  const [error, setError] = useState<ApiError | null>(null)
   const [reenviado, setReenviado] = useState<string | null>(null)
   const [cargando, setCargando] = useState(false)
 
@@ -21,17 +19,13 @@ export default function Login() {
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
-    setCargando(true); setError(null); setSinConexion(false); setSinVerificar(false); setReenviado(null); limpiarAviso()
+    setCargando(true); setError(null); setReenviado(null); limpiarAviso()
     try {
-      const r = await api<LoginResponse>('/api/auth/login', { body: { correo, password } })
+      const r = await api<LoginResponse>('/api/auth/login', { body: { correo: correo.trim(), password } })
       iniciar(r)
       nav(rutaInicio(r.usuario), { replace: true })
     } catch (err) {
-      setError(mensajeDe(err))
-      if (err instanceof ApiError) {
-        setSinConexion(err.status === 0)
-        setSinVerificar(err.status === 403 && /verific/i.test(err.message))
-      }
+      setError(err instanceof ApiError ? err : new ApiError(500, mensajeDe(err)))
     } finally {
       setCargando(false)
     }
@@ -39,34 +33,34 @@ export default function Login() {
 
   async function reenviar() {
     try {
-      const r = await api<{ mensaje: string }>('/api/auth/resend-verification', { body: { correo } })
-      setReenviado(r.mensaje); setError(null); setSinVerificar(false)
-    } catch (err) { setError(mensajeDe(err)) }
+      const r = await api<{ mensaje: string }>('/api/auth/resend-verification', { body: { correo: correo.trim() } })
+      setReenviado(r.mensaje); setError(null)
+    } catch (err) { setError(err as ApiError) }
   }
 
+  const sinVerificar = error?.status === 403 && /verific/i.test(error.message)
   return (
-    <MarcoPublico titulo="Inicia sesión" descripcion="Entra con el correo con el que te registraste.">
-      <form onSubmit={enviar} className="space-y-4" noValidate>
+    <MarcoAuth>
+      <div className="auth-card">
+        <CabeceraAuth titulo="Iniciar Sesión" descripcion="Ingresa tus credenciales para acceder a la plataforma" />
         {aviso && <Aviso tipo="info" onCerrar={limpiarAviso}>{aviso}</Aviso>}
-        {reenviado && <Aviso tipo="exito">{reenviado}</Aviso>}
+        {reenviado && <Aviso tipo="success">✓ {reenviado}</Aviso>}
         {error && (
           <Aviso>
-            {error}
-            {sinConexion && (
-              <> Abre <a href={API_URL} target="_blank" rel="noreferrer" className="font-semibold underline">{API_URL}</a>, acepta el certificado y vuelve a intentarlo.</>
-            )}
-            {sinVerificar && (
-              <> <button type="button" onClick={reenviar} className="font-semibold underline">Reenviar el correo de verificación</button></>
-            )}
+            {error.message}
+            {error.status === 0 && API_URL && <> Abre <a href={API_URL} target="_blank" rel="noreferrer" className="link">{API_URL}</a>, acepta el certificado y vuelve a intentarlo.</>}
+            {sinVerificar && <> <button type="button" className="link" onClick={reenviar}>Reenviar enlace de confirmación</button></>}
           </Aviso>
         )}
-        <Campo etiqueta="Correo" type="email" autoComplete="email" required value={correo} onChange={(e) => setCorreo(e.target.value)} />
-        <Campo etiqueta="Contraseña" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <Boton type="submit" cargando={cargando} className="w-full" disabled={!correo || !password}>Iniciar sesión</Boton>
-      </form>
-      <p className="mt-6 text-center text-suave">
-        ¿Aún no tienes cuenta? <Link to="/registro" className="font-semibold text-petroleo hover:underline">Regístrate como postulante</Link>
-      </p>
-    </MarcoPublico>
+        <form onSubmit={enviar} noValidate>
+          <Campo etiqueta="Correo electrónico" type="email" autoComplete="email" placeholder="nombre@ejemplo.com" value={correo} onChange={(e) => setCorreo(e.target.value)} required />
+          <Campo etiqueta="Contraseña" type="password" autoComplete="current-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Boton type="submit" className="btn-block" style={{ padding: '0.7rem', marginTop: '0.5rem' }} cargando={cargando} disabled={!correo || !password}>Iniciar Sesión</Boton>
+        </form>
+        <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+          ¿No tienes cuenta? <Link to="/registro" className="link">Regístrate</Link>
+        </div>
+      </div>
+    </MarcoAuth>
   )
 }
