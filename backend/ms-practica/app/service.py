@@ -8,7 +8,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from . import clients
@@ -58,14 +58,23 @@ def obtener_propia(db: Session, id_practica: uuid.UUID, user: AuthUser) -> Pract
 
 # ------------------------------------------------------------------ transiciones
 
-def iniciar(db: Session, user: AuthUser, id_tipo: uuid.UUID, nerviosismo_antes: int | None) -> tuple[Practica, dict]:
+def iniciar(db: Session, user: AuthUser, id_tipo: uuid.UUID, nerviosismo_antes: int | None,
+            id_pregunta: uuid.UUID | None = None) -> tuple[Practica, dict]:
     verificar_cuota(db, user.id)
     try:
-        q = clients.pregunta_aleatoria(id_tipo)
+        if id_pregunta:
+            q = clients.pregunta_elegida(id_pregunta)
+            if q["idTipo"] != str(id_tipo):
+                raise HTTPException(status_code=400, detail="La pregunta no corresponde al tipo de entrevista elegido.")
+        else:
+            q = clients.pregunta_aleatoria(id_tipo)
     except clients.SinPreguntas as e:
         raise HTTPException(status_code=404, detail=str(e))
     except clients.ServicioNoDisponible:
         raise HTTPException(status_code=503, detail="El banco de preguntas no está disponible. Intenta más tarde.")
+    # Un intento que nunca se envió (sin audio ni análisis, no cuenta en la cuota) se descarta al pedir
+    # otra pregunta: así cambiar de tipo o de pregunta no llena el historial de prácticas vacías.
+    db.execute(delete(Practica).where(Practica.id_usuario == user.id, Practica.estado == GRABANDO))
     p = Practica(id_usuario=user.id, id_pregunta=uuid.UUID(q["id"]), id_tipo=uuid.UUID(q["idTipo"]),
                  tipo_nombre=q["tipoNombre"], enunciado_pregunta=q["enunciado"],
                  nerviosismo_antes=nerviosismo_antes, estado=GRABANDO)

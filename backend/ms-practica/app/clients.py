@@ -45,6 +45,23 @@ def pregunta_aleatoria(id_tipo: uuid.UUID) -> dict:
     return r.json()
 
 
+def pregunta_elegida(id_pregunta: uuid.UUID) -> dict:
+    """Pregunta que el postulante eligió al buscar por tema: debe existir y estar activa."""
+    s = get_settings()
+    try:
+        r = httpx.get(f"{s.banco_url}/internal/preguntas/{id_pregunta}", headers=_headers(), timeout=10)
+    except httpx.HTTPError as e:
+        raise ServicioNoDisponible("ms-banco no disponible") from e
+    if r.status_code == 404:
+        raise SinPreguntas("La pregunta ya no está disponible. Elige otra.")
+    if r.status_code >= 400:
+        raise ServicioNoDisponible(f"ms-banco respondió {r.status_code}")
+    q = r.json()
+    if q.get("estado") != "activa":
+        raise SinPreguntas("La pregunta ya no está disponible. Elige otra.")
+    return q
+
+
 def pregunta(id_pregunta: uuid.UUID) -> dict:
     s = get_settings()
     try:

@@ -40,6 +40,7 @@ public class SecurityConfig {
                         .requestMatchers("/error", "/actuator/health").permitAll()
                         .requestMatchers("/internal/**").permitAll() // protegido por InternalKey
                         .requestMatchers(GET, "/api/banco/tipos").authenticated()
+                        .requestMatchers(GET, "/api/banco/preguntas/sugeridas").hasRole("POSTULANTE")
                         .requestMatchers("/api/banco/preguntas/**", "/api/banco/estadisticas").hasRole("ADMINISTRADOR")
                         .requestMatchers(GET, "/api/banco/propuestas/mias").hasRole("RECLUTADOR")
                         .requestMatchers(POST, "/api/banco/propuestas").hasRole("RECLUTADOR")

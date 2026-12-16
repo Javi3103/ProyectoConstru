@@ -56,6 +56,10 @@ public final class Dtos {
     }
 
     /** Lo que necesitan ms-practica y ms-analisis para presentar y evaluar una pregunta. */
+    /** Lo que ve el postulante al buscar por tema: sin conceptos clave, que son la "respuesta" esperada. */
+    public record PreguntaSugerida(UUID id, TipoDto tipo, String enunciado, String nivel, int tiempoMinSeg, int tiempoMaxSeg) {
+    }
+
     public record PreguntaInterna(UUID id, UUID idTipo, String tipoNombre, String enunciado, String nivel,
                                   int tiempoMinSeg, int tiempoMaxSeg, String estado, List<String> conceptos) {
     }

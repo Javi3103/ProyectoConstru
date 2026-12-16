@@ -8,7 +8,7 @@ import pytest
 from app import clients, service
 from app.config import get_settings
 from app.db import SessionLocal
-from app.models import ANALIZADA, FALLIDA, PENDIENTE, Practica
+from app.models import ANALIZADA, FALLIDA, GRABANDO, PENDIENTE, Practica
 from tests.conftest import TIPO, Usuario
 
 AUDIO = {"audio": ("r.webm", b"audio-de-prueba", "audio/webm")}
@@ -223,3 +223,37 @@ def test_reporte_con_analisis_caido_o_sin_resultado(client, falsos):
 
 def test_vencida_sin_fecha():
     assert service.vencida(Practica(fecha_envio_analisis=None)) is False
+
+
+def test_intentos_sin_enviar_no_se_acumulan_ni_se_listan(client):
+    u = Usuario()
+    enviada = practica_en_bd(u)                       # una práctica real, ya analizada
+    for _ in range(4):                                # el postulante cambia de tipo varias veces
+        assert iniciar(client, u).status_code == 201
+    with SessionLocal() as db:
+        sin_enviar = db.query(Practica).filter(Practica.id_usuario == u.id, Practica.estado == GRABANDO).count()
+    assert sin_enviar == 1                            # solo queda el intento actual
+
+    lista = client.get("/api/practicas", headers=u.h).json()
+    assert [p["id_practica"] for p in lista["content"]] == [str(enviada.id_practica)]
+    assert client.get("/api/practicas?estado=grabando", headers=u.h).json()["totalElements"] == 1
+
+
+def test_iniciar_con_pregunta_elegida_por_tema(client, falsos, monkeypatch):
+    from tests.conftest import PREGUNTA
+    u = Usuario()
+    elegida = {**PREGUNTA, "id": str(uuid.uuid4()), "enunciado": "¿Cómo evitas la inyección SQL?"}
+    monkeypatch.setattr(clients, "pregunta_elegida", lambda id_p: elegida)
+    r = iniciar(client, u, id_pregunta=elegida["id"])
+    assert r.status_code == 201 and r.json()["enunciado_pregunta"] == "¿Cómo evitas la inyección SQL?"
+    assert "conceptos" not in r.json()
+
+    otro_tipo = {**elegida, "idTipo": str(uuid.uuid4())}
+    monkeypatch.setattr(clients, "pregunta_elegida", lambda id_p: otro_tipo)
+    assert iniciar(client, u, id_pregunta=elegida["id"]).status_code == 400
+
+    def retirada(id_p):
+        raise clients.SinPreguntas("La pregunta ya no está disponible. Elige otra.")
+    monkeypatch.setattr(clients, "pregunta_elegida", retirada)
+    r = iniciar(client, u, id_pregunta=elegida["id"])
+    assert r.status_code == 404 and "ya no está disponible" in r.json()["error"]

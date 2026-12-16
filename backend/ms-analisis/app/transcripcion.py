@@ -15,12 +15,28 @@ from .config import Settings, get_settings
 log = logging.getLogger("transcripcion")
 
 
+# Se usan si el catálogo está vacío; normalmente la lista llega desde las muletillas activas del catálogo.
+MULETILLAS_POR_DEFECTO = ["eh", "ehm", "este", "o sea", "bueno", "pues", "tipo"]
+MAX_MULETILLAS_EN_INSTRUCCION = 40   # el prompt de Whisper admite poco texto
+
+
+def lista_muletillas(muletillas: list[str] | None) -> str:
+    """'eh, ehm, este, o sea': las muletillas que el transcriptor debe conservar tal como se dijeron."""
+    vistas: list[str] = []
+    for m in muletillas or MULETILLAS_POR_DEFECTO:
+        m = " ".join(m.lower().split())
+        if m and m not in vistas:
+            vistas.append(m)
+    return ", ".join(vistas[:MAX_MULETILLAS_EN_INSTRUCCION])
+
+
 class ErrorTranscripcion(Exception):
     """El servicio externo falló o no respondió a tiempo: la práctica queda pendiente de análisis."""
 
 
 class ProveedorTranscripcion(Protocol):
-    def transcribir(self, audio: bytes, nombre: str, content_type: str, texto_simulado: str | None) -> str: ...
+    def transcribir(self, audio: bytes, nombre: str, content_type: str, texto_simulado: str | None,
+                    muletillas: list[str] | None = None) -> str: ...
 
 
 class ProveedorMock:
@@ -33,7 +49,8 @@ class ProveedorMock:
         "usuarios sin aumentar el tiempo de respuesta."
     )
 
-    def transcribir(self, audio: bytes, nombre: str, content_type: str, texto_simulado: str | None) -> str:
+    def transcribir(self, audio: bytes, nombre: str, content_type: str, texto_simulado: str | None,
+                    muletillas: list[str] | None = None) -> str:
         return texto_simulado if texto_simulado is not None else self.TEXTO_POR_DEFECTO
 
 
@@ -48,14 +65,15 @@ class ProveedorOpenAICompatible:
         self.modelo = s.transcripcion_model
         self.timeout = s.transcripcion_timeout_seg
 
-    def transcribir(self, audio: bytes, nombre: str, content_type: str, texto_simulado: str | None) -> str:
+    def transcribir(self, audio: bytes, nombre: str, content_type: str, texto_simulado: str | None,
+                    muletillas: list[str] | None = None) -> str:
         try:
             r = httpx.post(
                 self.url,
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 data={"model": self.modelo, "language": "es", "response_format": "text",
                       # transcripción literal: pedir que conserve las muletillas (acción de mejora de recuperación)
-                      "prompt": "Eh, este, o sea, bueno, pues, ehm."},
+                      "prompt": lista_muletillas(muletillas).capitalize() + "."},
                 files={"file": (nombre, audio, content_type)},
                 timeout=self.timeout,
             )
@@ -73,7 +91,7 @@ class ProveedorGemini:
     URL = "https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
     INSTRUCCION = (
         "Transcribe literalmente este audio en español. Escribe exactamente lo que dice la persona, "
-        "incluidas las muletillas y vacilaciones (eh, ehm, este, o sea, bueno, pues, tipo) y las repeticiones. "
+        "incluidas las muletillas y vacilaciones ({muletillas}) y las repeticiones. "
         "No corrijas, no resumas, no agregues comentarios ni marcas de tiempo. "
         "Si no se escucha ninguna voz, responde con un texto vacío."
     )
@@ -85,14 +103,15 @@ class ProveedorGemini:
         self.modelo = s.transcripcion_model
         self.timeout = s.transcripcion_timeout_seg
 
-    def transcribir(self, audio: bytes, nombre: str, content_type: str, texto_simulado: str | None) -> str:
+    def transcribir(self, audio: bytes, nombre: str, content_type: str, texto_simulado: str | None,
+                    muletillas: list[str] | None = None) -> str:
         # El navegador graba normalmente audio/webm;codecs=opus: se envía solo el tipo base
         mime = (content_type or "audio/webm").split(";")[0].strip()
         if not mime.startswith("audio/"):
             mime = "audio/webm"
         cuerpo = {
             "contents": [{"parts": [
-                {"text": self.INSTRUCCION},
+                {"text": self.INSTRUCCION.format(muletillas=lista_muletillas(muletillas))},
                 {"inline_data": {"mime_type": mime, "data": base64.b64encode(audio).decode("ascii")}},
             ]}],
             "generationConfig": {"temperature": 0},

@@ -38,6 +38,14 @@ public class PreguntaController {
         return service.buscar(tipo, nivel, estado, q, page, size);
     }
 
+    /** El postulante escribe qué quiere estudiar y recibe preguntas activas relacionadas (sin conceptos clave). */
+    @GetMapping("/preguntas/sugeridas")
+    @PreAuthorize("hasRole('POSTULANTE')")
+    public List<PreguntaSugerida> sugeridas(@RequestParam(required = false) String q,
+                                            @RequestParam(required = false) UUID tipo) {
+        return service.sugerir(q, tipo);
+    }
+
     @GetMapping("/preguntas/{id}")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
     public PreguntaDto obtener(@PathVariable UUID id) {

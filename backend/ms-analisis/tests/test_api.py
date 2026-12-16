@@ -71,7 +71,7 @@ def test_transcripcion_vacia_deja_la_practica_pendiente(client):
 
 def test_falla_del_proveedor_externo(client, monkeypatch):
     class Caido:
-        def transcribir(self, *a):
+        def transcribir(self, *a, **k):
             raise ErrorTranscripcion("timeout")
 
     monkeypatch.setattr(service, "obtener_proveedor", lambda: Caido())
@@ -170,3 +170,39 @@ def test_lifespan_no_duplica_el_catalogo(client):
         pass
     with SessionLocal() as db:
         assert db.query(Muletilla).count() == antes
+
+
+def test_el_transcriptor_recibe_el_catalogo_activo(client, monkeypatch):
+    recibido = {}
+
+    class Espia:
+        def transcribir(self, audio, nombre, content_type, texto_simulado, muletillas=None):
+            recibido["muletillas"] = muletillas
+            return "digamos que uso contenedores, digamos, para desplegar"
+
+    monkeypatch.setattr(service, "obtener_proveedor", lambda: Espia())
+    admin = token("ADMINISTRADOR")
+    nueva = client.post("/api/analisis/muletillas", headers=admin, json={"palabra": "digamos"}).json()
+    r = analizar(client)
+    assert "digamos" in recibido["muletillas"] and r.json()["total_muletillas"] == 2
+
+    client.patch(f"/api/analisis/muletillas/{nueva['id_muletilla']}", headers=admin, json={"activa": False})
+    analizar(client)
+    assert "digamos" not in recibido["muletillas"]                # desactivada: ya no se envía
+
+
+def test_prompt_de_whisper_con_el_catalogo(monkeypatch):
+    from app import transcripcion
+    p = ProveedorOpenAICompatible(Settings(jwt_secret="x", internal_api_key="y", transcripcion_api_key="k"))
+    enviado = {}
+
+    class R:
+        status_code, text = 200, "hola"
+
+    def post(url, headers, data, files, timeout):
+        enviado.update(data)
+        return R()
+
+    monkeypatch.setattr(transcripcion.httpx, "post", post)
+    p.transcribir(b"x", "a.webm", "audio/webm", None, muletillas=["eh", "digamos"])
+    assert enviado["prompt"] == "Eh, digamos."

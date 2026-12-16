@@ -16,6 +16,8 @@ public interface PreguntaRepository extends JpaRepository<Pregunta, UUID>, JpaSp
             nativeQuery = true)
     Optional<UUID> idAleatorioActivo(@Param("tipo") UUID tipo);
 
+    List<Pregunta> findByEstado(String estado);
+
     /** KPI-04: preguntas activas por tipo. Cada fila: [nombre del tipo, cantidad]. */
     @Query("select t.nombre, count(p) from TipoEntrevista t left join Pregunta p on p.tipo = t and p.estado = 'activa' "
             + "group by t.nombre order by t.nombre")

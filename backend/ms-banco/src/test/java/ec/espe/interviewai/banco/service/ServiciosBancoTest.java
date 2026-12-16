@@ -218,4 +218,21 @@ class ServiciosBancoTest {
         assertThatThrownBy(() -> propuestaService.obtener(UUID.randomUUID()))
                 .satisfies(e -> assertThat(estado(e)).isEqualTo(HttpStatus.NOT_FOUND));
     }
+
+    @Test
+    void sugiereActivasPorTemaSinTildesYSinMostrarConceptos() {
+        Pregunta api = Fixtures.pregunta(tipo);                       // "¿Qué es una API REST?" con http, recursos, verbos
+        Pregunta sql = Fixtures.pregunta(tipo);
+        sql.setEnunciado("¿Cómo protegerías una aplicación contra inyección SQL?");
+        sql.reemplazarConceptos(List.of("consultas parametrizadas", "validación", "orm"));
+        when(preguntas.findByEstado(Pregunta.ACTIVA)).thenReturn(List.of(api, sql));
+
+        List<PreguntaSugerida> r = preguntaService.sugerir("Quiero estudiar inyeccion SQL y validacion", null);
+        assertThat(r).extracting(PreguntaSugerida::id).containsExactly(sql.getId());
+
+        assertThat(preguntaService.sugerir("verbos HTTP", null)).extracting(PreguntaSugerida::id).containsExactly(api.getId());
+        assertThat(preguntaService.sugerir("verbos", UUID.randomUUID())).isEmpty();     // filtro por tipo
+        assertThat(preguntaService.sugerir("  de la  ", null)).isEmpty();               // solo palabras vacías
+        assertThat(PreguntaService.palabras("Ánimo, ¿cómo estás?")).containsExactly("animo", "estas");
+    }
 }

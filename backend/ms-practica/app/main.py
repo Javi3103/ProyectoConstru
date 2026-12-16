@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from . import clients, service
 from .config import get_settings
 from .db import Base, SessionLocal, engine, get_db
-from .models import ANALIZADA, PENDIENTE, Practica
+from .models import ANALIZADA, GRABANDO, PENDIENTE, Practica
 from .progreso import MIN_PRACTICAS, en_rango_ritmo, porcentaje_mejora
 from .security import AuthUser, requiere_rol
 
@@ -71,6 +71,7 @@ def health():
 
 class IniciarIn(BaseModel):
     id_tipo: uuid.UUID
+    id_pregunta: uuid.UUID | None = None      # opcional: pregunta elegida al buscar por tema
     nerviosismo_antes: int | None = Field(default=None, ge=1, le=5)
 
 
@@ -105,7 +106,7 @@ def practica_out(p: Practica, mensaje: str | None = None) -> dict:
 @app.post("/api/practicas", status_code=201)
 def iniciar(body: IniciarIn, db: Session = Depends(get_db), user: AuthUser = Depends(solo_postulante)):
     """RF-03: presenta una pregunta activa del tipo elegido. No devuelve los conceptos clave."""
-    p, q = service.iniciar(db, user, body.id_tipo, body.nerviosismo_antes)
+    p, q = service.iniciar(db, user, body.id_tipo, body.nerviosismo_antes, body.id_pregunta)
     s = get_settings()
     return {
         **practica_out(p),
@@ -183,6 +184,8 @@ def historial(
         filtros.append(Practica.fecha_inicio < service.inicio_dia_local(hasta + timedelta(days=1)))
     if estado:
         filtros.append(Practica.estado == estado)
+    else:   # los intentos sin enviar solo se ven si se piden explícitamente
+        filtros.append(Practica.estado != GRABANDO)
     total = db.scalar(select(func.count()).select_from(Practica).where(*filtros)) or 0
     filas = db.scalars(select(Practica).where(*filtros).order_by(Practica.fecha_inicio.desc())
                        .offset(page * tamano).limit(tamano)).all()

@@ -54,3 +54,18 @@ def test_error_http_deja_la_practica_pendiente(monkeypatch):
 def test_requiere_api_key():
     with pytest.raises(RuntimeError):
         ProveedorGemini(Settings(jwt_secret="x", internal_api_key="y", transcripcion_api_key=""))
+
+
+def test_la_instruccion_usa_las_muletillas_del_catalogo(monkeypatch):
+    capturado = {}
+
+    def falso_post(url, json, headers, timeout):
+        capturado["texto"] = json["contents"][0]["parts"][0]["text"]
+        return Resp(200, {"candidates": [{"content": {"parts": [{"text": "digamos que sí"}]}}]})
+
+    monkeypatch.setattr(httpx, "post", falso_post)
+    proveedor().transcribir(b"x", "r.webm", "audio/webm", None, muletillas=["eh", "Digamos", "o  sea", "eh"])
+    assert "(eh, digamos, o sea)" in capturado["texto"]           # normalizadas y sin repetir
+
+    proveedor().transcribir(b"x", "r.webm", "audio/webm", None)  # sin catálogo: la lista por defecto
+    assert "(eh, ehm, este, o sea, bueno, pues, tipo)" in capturado["texto"]

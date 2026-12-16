@@ -28,6 +28,11 @@ final class Mapper {
                 p.getTiempoMaxSeg(), p.getEstado(), p.getFechaCreacion(), conceptos(p));
     }
 
+    static PreguntaSugerida sugerida(Pregunta p) {
+        return new PreguntaSugerida(p.getId(), tipo(p.getTipo()), p.getEnunciado(), p.getNivel(), p.getTiempoMinSeg(),
+                p.getTiempoMaxSeg());
+    }
+
     static PreguntaInterna interna(Pregunta p) {
         return new PreguntaInterna(p.getId(), p.getTipo().getId(), p.getTipo().getNombre(), p.getEnunciado(),
                 p.getNivel(), p.getTiempoMinSeg(), p.getTiempoMaxSeg(), p.getEstado(), conceptos(p));

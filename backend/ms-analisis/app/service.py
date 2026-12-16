@@ -28,8 +28,11 @@ def analizar(db: Session, *, id_practica: uuid.UUID, audio: bytes, nombre: str, 
     if existente is not None:  # idempotente: un reintento no duplica el resultado
         return existente
 
-    texto = obtener_proveedor().transcribir(audio, nombre, content_type, texto_simulado)
+    # El catálogo activo se carga antes de transcribir: el transcriptor recibe esas mismas muletillas para
+    # conservarlas en el texto, y luego se cuentan con ellas (un cambio del administrador aplica a ambos pasos).
     catalogo = muletillas_activas(db)
+    texto = obtener_proveedor().transcribir(audio, nombre, content_type, texto_simulado,
+                                            muletillas=[m.palabra for m in catalogo])
     r = metrics.analizar(texto, duracion_seg, conceptos, [m.palabra for m in catalogo], tiempo_min, tiempo_max)
 
     res = ResultadoAnalisis(

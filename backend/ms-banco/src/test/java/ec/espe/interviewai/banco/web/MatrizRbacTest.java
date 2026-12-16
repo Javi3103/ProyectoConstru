@@ -54,6 +54,19 @@ class MatrizRbacTest {
     }
 
     @Test
+    void soloElPostulanteBuscaPreguntasPorTema() throws Exception {
+        when(preguntas.sugerir(eq("sql"), isNull())).thenReturn(List.of(
+                new PreguntaSugerida(UUID.randomUUID(), new TipoDto(UUID.randomUUID(), "Técnica", null), "¿SQL?", "basico", 60, 120)));
+        mvc.perform(get("/api/banco/preguntas/sugeridas").param("q", "sql").header("Authorization", POSTULANTE))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].enunciado").value("¿SQL?"))
+                .andExpect(jsonPath("$[0].conceptos").doesNotExist());
+        for (String t : List.of(ADMIN, RECLUTADOR)) {
+            mvc.perform(get("/api/banco/preguntas/sugeridas").param("q", "sql").header("Authorization", t))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
     void todosLosRolesVenLosTiposPeroNadieSinToken() throws Exception {
         when(preguntas.tipos()).thenReturn(List.of(new TipoDto(UUID.randomUUID(), "Técnica", null)));
         for (String t : List.of(ADMIN, RECLUTADOR, POSTULANTE)) {
