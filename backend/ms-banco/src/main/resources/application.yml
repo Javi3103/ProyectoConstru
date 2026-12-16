@@ -1,0 +1,31 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ms-banco
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/banco_db}
+    username: ${DB_USER:interviewai}
+    password: ${DB_PASSWORD:interviewai}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # el esquema lo maneja Flyway
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  internal-api-key: ${INTERNAL_API_KEY}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

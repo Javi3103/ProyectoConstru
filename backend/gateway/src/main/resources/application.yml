@@ -1,0 +1,56 @@
+server:
+  port: ${SERVER_PORT:8443}
+  ssl:                      # RNF-04: comunicaciones por HTTPS
+    enabled: ${SSL_ENABLED:true}
+    key-store: file:${SSL_KEYSTORE_PATH:/certs/gateway.p12}
+    key-store-password: ${SSL_KEYSTORE_PASSWORD:}
+    key-store-type: PKCS12
+    key-alias: gateway
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      routes:
+        - id: ms-auth
+          uri: ${AUTH_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/auth/**,/api/admin/**
+        - id: ms-banco
+          uri: ${BANCO_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/banco/**
+        - id: ms-practica
+          uri: ${PRACTICA_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/practicas/**
+        - id: ms-analisis
+          uri: ${ANALISIS_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/analisis/**
+      # /internal/** no tiene ruta: las llamadas entre microservicios no se exponen
+      default-filters:
+        - AddResponseHeader=Strict-Transport-Security, max-age=31536000
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "${CORS_ORIGINS:http://localhost:5173}"
+            allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+            allowedHeaders: "*"
+            maxAge: 3600
+      httpclient:
+        response-timeout: 90s   # el análisis puede tardar hasta ~60 s (RF-05)
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+  http-redirect-port: ${HTTP_REDIRECT_PORT:8080}   # 0 = sin redirección HTTP -> HTTPS
+  rate-limit:
+    peticiones-por-minuto: 60   # RNF-06
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
