@@ -65,10 +65,12 @@ def analizar(
     audio: UploadFile = File(...),
     db: Session = Depends(get_db),
 ):
+    # Validación explícita (un assert se elimina al ejecutar Python con -O)
     try:
         lista = json.loads(conceptos)
-        assert isinstance(lista, list) and all(isinstance(c, str) for c in lista)
-    except (ValueError, AssertionError):
+    except ValueError:
+        lista = None
+    if not isinstance(lista, list) or not all(isinstance(c, str) for c in lista):
         raise HTTPException(status_code=400, detail="conceptos debe ser una lista JSON de textos")
 
     try:

@@ -154,10 +154,9 @@ Todas las rutas pasan por `https://localhost:8443`. Las respuestas de error tien
 ### ms-practica
 | Método | Ruta | Rol |
 |---|---|---|
-| POST | `/api/practicas` `{id_tipo, nerviosismo_antes?}` | POSTULANTE |
+| POST | `/api/practicas` `{id_tipo, id_pregunta?}` | POSTULANTE |
 | POST | `/api/practicas/{id}/audio` (multipart: `audio`, `duracion_seg`, `texto_simulado?`) | POSTULANTE (dueño) |
 | POST | `/api/practicas/{id}/reintentar` | POSTULANTE (dueño) |
-| PATCH | `/api/practicas/{id}/nerviosismo` | POSTULANTE (dueño) |
 | GET | `/api/practicas?tipo=&desde=&hasta=&page=` (10 por página) | POSTULANTE |
 | GET | `/api/practicas/progreso?tipo=` | POSTULANTE |
 | GET | `/api/practicas/{id}` · `/{id}/reporte` | POSTULANTE (dueño) |

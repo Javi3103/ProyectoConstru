@@ -24,7 +24,7 @@ export default function MisPropuestas() {
   const [page, setPage] = useState(0)
 
   const todas = mias.data?.content ?? []
-  const tipos = [...new Set(todas.map((p) => p.tipo.nombre))].sort()
+  const tipos = [...new Set(todas.map((p) => p.tipo.nombre))].sort((a, b) => a.localeCompare(b, 'es'))
   const base = todas.filter((p) => (tipo === 'todas' || p.tipo.nombre === tipo) && (!q || `${p.enunciado} ${p.conceptos.join(' ')}`.toLowerCase().includes(q.toLowerCase())))
   const filtradas = base.filter((p) => estado === 'todas' || p.estado === estado)
   const pagina = filtradas.slice(page * TAMANO, (page + 1) * TAMANO)

@@ -202,7 +202,7 @@ h1, h2, h3, .page-title, .card-title, .question-heading, .metric-value, .timer-c
 /* Gráfica de evolución interactiva */
 .grafica { position: relative; }
 .grafica-sesion { cursor: pointer; outline: none; }
-.grafica-sesion:focus-visible rect { stroke: var(--petroleo); stroke-width: 2; rx: 6; }
+.grafica-sesion:focus-visible rect { stroke: var(--petroleo); stroke-width: 2; }
 .grafica-detalle {
   display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.75rem; min-height: 88px; margin-top: 0.75rem;
   padding: 0.65rem 1rem; border-radius: var(--radius-sm); background: #fff; border: 1px solid var(--linea); font-size: 0.85rem;
