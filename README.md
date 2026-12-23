@@ -380,4 +380,23 @@ En el primer arranque se crean la cuenta inicial de administrador (`ADMIN_EMAIL`
 
 **Transcripción con IA:** por defecto `TRANSCRIPCION_PROVIDER=mock` (sin costo, para desarrollo). Para usar Gemini, en el `.env` poner `TRANSCRIPCION_PROVIDER=gemini`, la clave de Google AI Studio en `TRANSCRIPCION_API_KEY` y el modelo en `TRANSCRIPCION_MODEL`.
 
+### Despliegue en un servidor (máquina virtual Ubuntu)
+
+En el servidor no se usa `npm run dev`: el servicio `frontend` del `docker-compose.yml` compila la aplicación y la sirve con **Nginx por HTTPS** (el navegador solo permite el micrófono en HTTPS), y reenvía `/api` al gateway por la red interna de Docker. Todo se levanta con un solo comando y se reinicia solo si el servidor se reinicia.
+
+```bash
+git clone https://github.com/Javi3103/ProyectoConstru.git interviewai
+cd interviewai/backend
+cp .env.example .env
+# En .env: claves nuevas (openssl rand), PUBLIC_HOST=<IP del servidor> y FRONTEND_URL=https://<IP del servidor>
+docker compose up -d --build
+```
+
+| Dirección | Qué es |
+|---|---|
+| https://IP-del-servidor | Aplicación web (`http://` redirige a `https://`). El certificado es autofirmado: el navegador pide aceptarlo una vez |
+| http://IP-del-servidor:8025 | Mailpit (correos de verificación, invitación y recuperación de contraseña) |
+
+Si algún puerto ya está ocupado por otro proyecto, cámbialo en el `.env` (`FRONTEND_HTTPS_PORT`, `FRONTEND_HTTP_PORT`, `GATEWAY_HTTPS_PORT`, `GATEWAY_HTTP_PORT`, `MAILPIT_PORT`, `POSTGRES_PORT`). La base de datos solo se publica en `127.0.0.1` del servidor.
+
 La documentación técnica completa del backend (matriz de permisos, endpoints de ms-auth y ms-analisis, cifrado, respaldos y reglas de negocio) está en [backend/README.md](backend/README.md).

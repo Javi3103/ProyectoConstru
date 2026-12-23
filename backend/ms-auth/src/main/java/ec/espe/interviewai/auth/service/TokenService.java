@@ -26,6 +26,8 @@ public class TokenService {
 
     public static final Duration VIGENCIA_VERIFICACION = Duration.ofHours(24);
     public static final Duration VIGENCIA_INVITACION = Duration.ofHours(48);
+    /** Corto a propósito: quien tiene el enlace puede cambiar la contraseña. */
+    public static final Duration VIGENCIA_RECUPERACION = Duration.ofMinutes(30);
 
     private final SecureRandom random = new SecureRandom();
     private final TokenCuentaRepository repo;

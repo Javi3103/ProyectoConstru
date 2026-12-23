@@ -27,7 +27,8 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
 
     private static final Set<String> PUBLICAS = Set.of(
             "/api/auth/register", "/api/auth/login", "/api/auth/verify",
-            "/api/auth/resend-verification", "/api/auth/invitacion", "/api/auth/activate");
+            "/api/auth/resend-verification", "/api/auth/invitacion", "/api/auth/activate",
+            "/api/auth/forgot-password", "/api/auth/reset-password");
 
     private final SecretKey key;
 

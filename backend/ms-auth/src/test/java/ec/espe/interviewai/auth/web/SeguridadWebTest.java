@@ -162,4 +162,18 @@ class SeguridadWebTest {
         mvc.perform(post("/api/auth/resend-verification").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"correo\":\"a@b.com\"}")).andExpect(status().isOk());
     }
+
+    @Test
+    void recuperarContrasenaEsPublicoYValidaLaEntrada() throws Exception {
+        when(auth.solicitarRecuperacion(any())).thenReturn(new Mensaje("ok"));
+        mvc.perform(post("/api/auth/forgot-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"correo\":\"a@b.com\"}")).andExpect(status().isOk());
+        mvc.perform(post("/api/auth/forgot-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"correo\":\"no-es-correo\"}")).andExpect(status().isBadRequest());
+        when(auth.restablecerPassword(any())).thenReturn(new Mensaje("ok"));
+        mvc.perform(post("/api/auth/reset-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"token\":\"rec\",\"password\":\"Nueva#2026\"}")).andExpect(status().isOk());
+        mvc.perform(post("/api/auth/reset-password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"password\":\"Nueva#2026\"}")).andExpect(status().isBadRequest());
+    }
 }

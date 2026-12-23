@@ -50,11 +50,15 @@ export default function Login() {
             {error.message}
             {error.status === 0 && API_URL && <> Abre <a href={API_URL} target="_blank" rel="noreferrer" className="link">{API_URL}</a>, acepta el certificado y vuelve a intentarlo.</>}
             {sinVerificar && <> <button type="button" className="link" onClick={reenviar}>Reenviar enlace de confirmación</button></>}
+            {error.status === 423 && <> <Link to="/recuperar-password" state={{ correo: correo.trim() }} className="link">Recuperar mi contraseña</Link></>}
           </Aviso>
         )}
         <form onSubmit={enviar} noValidate>
           <Campo etiqueta="Correo electrónico" type="email" autoComplete="email" placeholder="nombre@ejemplo.com" value={correo} onChange={(e) => setCorreo(e.target.value)} required />
           <Campo etiqueta="Contraseña" type="password" autoComplete="current-password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <div style={{ textAlign: 'right', marginTop: '-0.5rem', marginBottom: '0.75rem', fontSize: '0.85rem' }}>
+            <Link to="/recuperar-password" state={{ correo: correo.trim() }} className="link">¿Olvidaste tu contraseña?</Link>
+          </div>
           <Boton type="submit" className="btn-block" style={{ padding: '0.7rem', marginTop: '0.5rem' }} cargando={cargando} disabled={!correo || !password}>Iniciar Sesión</Boton>
         </form>
         <div style={{ textAlign: 'center', marginTop: '1.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>

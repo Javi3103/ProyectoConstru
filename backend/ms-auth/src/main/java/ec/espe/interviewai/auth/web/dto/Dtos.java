@@ -34,6 +34,9 @@ public final class Dtos {
     public record ActivarRequest(@NotBlank String token, @NotBlank String password) {
     }
 
+    public record RestablecerPasswordRequest(@NotBlank String token, @NotBlank String password) {
+    }
+
     public record CambiarPasswordRequest(@NotBlank String passwordActual, @NotBlank String passwordNueva) {
     }
 

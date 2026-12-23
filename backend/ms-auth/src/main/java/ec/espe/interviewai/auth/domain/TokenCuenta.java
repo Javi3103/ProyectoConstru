@@ -15,6 +15,7 @@ public class TokenCuenta {
 
     public static final String VERIFICACION_CORREO = "verificacion_correo";
     public static final String INVITACION = "invitacion";
+    public static final String RECUPERACION_PASSWORD = "recuperacion_password";
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

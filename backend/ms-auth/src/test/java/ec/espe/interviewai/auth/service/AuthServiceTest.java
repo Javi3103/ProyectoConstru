@@ -193,6 +193,67 @@ class AuthServiceTest {
                 .satisfies(e -> assertThat(estado(e)).isEqualTo(HttpStatus.BAD_REQUEST));
     }
 
+    // ------------------------------------------------------------ Recuperar contraseña
+
+    @Test
+    void recuperarEnviaEnlaceYNoRevelaSiElCorreoExiste() {
+        when(cuentas.buscarPorCorreo(any())).thenReturn(Optional.empty());
+        Mensaje m1 = auth.solicitarRecuperacion("nadie@x.com");
+        Usuario u = conClave(Usuario.ACTIVA);
+        when(tokens.crear(u, TokenCuenta.RECUPERACION_PASSWORD, TokenService.VIGENCIA_RECUPERACION)).thenReturn("rec");
+
+        Mensaje m2 = auth.solicitarRecuperacion("ana@espe.edu.ec");
+
+        assertThat(m1).isEqualTo(m2);
+        verify(mail, times(1)).enviar(eq("ana@espe.edu.ec"), anyString(), contains("http://front/restablecer-password?token=rec"));
+    }
+
+    @Test
+    void recuperarNoEnviaNadaAUnaCuentaPendienteODeshabilitada() {
+        conClave(Usuario.DESHABILITADA);
+        auth.solicitarRecuperacion("ana@espe.edu.ec");
+        conClave(Usuario.PENDIENTE);
+        auth.solicitarRecuperacion("ana@espe.edu.ec");
+        verify(tokens, never()).crear(any(), any(), any());
+        verify(mail, never()).enviar(any(), any(), any());
+    }
+
+    @Test
+    void restablecerCambiaLaClaveYDesbloqueaLaCuenta() {
+        Usuario u = conClave(Usuario.BLOQUEADA);
+        u.setIntentosFallidos(5);
+        u.setBloqueadoHasta(Instant.now().plus(10, ChronoUnit.MINUTES));
+        TokenCuenta t = new TokenCuenta();
+        t.setUsuario(u);
+        when(tokens.buscarVigente("rec", TokenCuenta.RECUPERACION_PASSWORD)).thenReturn(t);
+
+        auth.restablecerPassword(new RestablecerPasswordRequest("rec", "Nueva#2026"));
+
+        assertThat(ENCODER.matches("Nueva#2026", u.getPasswordHash())).isTrue();
+        assertThat(u.getEstado()).isEqualTo(Usuario.ACTIVA);
+        assertThat(u.getIntentosFallidos()).isZero();
+        assertThat(u.getBloqueadoHasta()).isNull();
+        verify(tokens).marcarUsado(t);
+        verify(mail).enviar(eq("ana@espe.edu.ec"), contains("cambió"), anyString());
+        // ya puede entrar con la clave nueva
+        assertThat(auth.login(new LoginRequest("ana@espe.edu.ec", "Nueva#2026")).token()).isNotBlank();
+    }
+
+    @Test
+    void restablecerConClaveDebilOCuentaDeshabilitadaSeRechaza() {
+        assertThatThrownBy(() -> auth.restablecerPassword(new RestablecerPasswordRequest("rec", "debil")))
+                .satisfies(e -> assertThat(estado(e)).isEqualTo(HttpStatus.BAD_REQUEST));
+        verify(tokens, never()).buscarVigente(any(), any());
+
+        Usuario u = conClave(Usuario.DESHABILITADA);
+        TokenCuenta t = new TokenCuenta();
+        t.setUsuario(u);
+        when(tokens.buscarVigente("rec", TokenCuenta.RECUPERACION_PASSWORD)).thenReturn(t);
+        assertThatThrownBy(() -> auth.restablecerPassword(new RestablecerPasswordRequest("rec", "Nueva#2026")))
+                .satisfies(e -> assertThat(estado(e)).isEqualTo(HttpStatus.FORBIDDEN));
+        verify(tokens, never()).marcarUsado(any());
+    }
+
     // ------------------------------------------------------------ Cuenta propia
 
     @Test

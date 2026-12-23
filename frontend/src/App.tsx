@@ -13,6 +13,8 @@ const Registro = lazy(() => import('./pages/public/Registro'))
 const RevisaCorreo = lazy(() => import('./pages/public/RevisaCorreo'))
 const Verificar = lazy(() => import('./pages/public/Verificar'))
 const Activar = lazy(() => import('./pages/public/Activar'))
+const RecuperarPassword = lazy(() => import('./pages/public/RecuperarPassword'))
+const RestablecerPassword = lazy(() => import('./pages/public/RestablecerPassword'))
 const PanelPostulante = lazy(() => import('./pages/postulante/Panel'))
 const Simulador = lazy(() => import('./pages/postulante/Simulador'))
 const Historial = lazy(() => import('./pages/postulante/Historial'))
@@ -56,6 +58,8 @@ export default function App() {
         <Route path="/revisa-correo" element={<RevisaCorreo />} />
         <Route path="/verificar" element={<Verificar />} />
         <Route path="/activar" element={<Activar />} />
+        <Route path="/recuperar-password" element={<RecuperarPassword />} />
+        <Route path="/restablecer-password" element={<RestablecerPassword />} />
 
         <Route element={<ConSesion />}>
           <Route path="/cambiar-password" element={<CambiarPassword />} />

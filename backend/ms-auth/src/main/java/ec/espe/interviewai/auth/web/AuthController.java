@@ -49,6 +49,17 @@ public class AuthController {
         return auth.activarInvitacion(r);
     }
 
+    /** Olvidé mi contraseña: envía un enlace de un solo uso (30 min). Siempre responde lo mismo. */
+    @PostMapping("/forgot-password")
+    public Mensaje olvidePassword(@Valid @RequestBody CorreoRequest r) {
+        return auth.solicitarRecuperacion(r.correo());
+    }
+
+    @PostMapping("/reset-password")
+    public Mensaje restablecerPassword(@Valid @RequestBody RestablecerPasswordRequest r) {
+        return auth.restablecerPassword(r);
+    }
+
     @PostMapping("/change-password")
     public LoginResponse cambiarPassword(@AuthenticationPrincipal AuthUser user,
                                          @Valid @RequestBody CambiarPasswordRequest r) {

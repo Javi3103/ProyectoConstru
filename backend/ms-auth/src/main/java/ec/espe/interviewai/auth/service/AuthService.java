@@ -176,6 +176,53 @@ public class AuthService {
         return respuestaLogin(u, cuentas.rolActivo(u));
     }
 
+    // ---------------------------------------------------------------- Recuperar contraseña
+
+    /**
+     * Envía un enlace de un solo uso (30 min) para definir una contraseña nueva. Sirve también para una
+     * cuenta bloqueada por intentos fallidos. Siempre responde lo mismo para no revelar qué correos existen.
+     */
+    @Transactional
+    public Mensaje solicitarRecuperacion(String correo) {
+        cuentas.buscarPorCorreo(correo)
+                .filter(u -> Usuario.ACTIVA.equals(u.getEstado()) || Usuario.BLOQUEADA.equals(u.getEstado()))
+                .ifPresent(u -> {
+                    String codigo = tokens.crear(u, TokenCuenta.RECUPERACION_PASSWORD, TokenService.VIGENCIA_RECUPERACION);
+                    mail.enviar(u.getCorreo(), "InterviewAI · Recupera tu contraseña",
+                            "Hola " + u.getPersona().getNombres() + ",\n\n"
+                                    + "Recibimos una solicitud para cambiar la contraseña de tu cuenta de InterviewAI.\n"
+                                    + "Define una contraseña nueva aquí:\n"
+                                    + frontendUrl + "/restablecer-password?token=" + codigo + "\n\n"
+                                    + "El enlace vence en 30 minutos y solo se puede usar una vez.\n"
+                                    + "Si no fuiste tú, ignora este correo: tu contraseña actual sigue siendo válida.");
+                    log.info("Recuperación de contraseña solicitada para la cuenta {}", u.getId());
+                });
+        return new Mensaje("Si el correo pertenece a una cuenta activa, te enviamos un enlace para cambiar tu contraseña.");
+    }
+
+    @Transactional
+    public Mensaje restablecerPassword(RestablecerPasswordRequest r) {
+        PasswordPolicy.validarFuerte(r.password());
+        TokenCuenta t = tokens.buscarVigente(r.token(), TokenCuenta.RECUPERACION_PASSWORD);
+        Usuario u = t.getUsuario();
+        if (!Usuario.ACTIVA.equals(u.getEstado()) && !Usuario.BLOQUEADA.equals(u.getEstado())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Esta cuenta no puede cambiar su contraseña. Contacta al administrador.");
+        }
+        u.setPasswordHash(encoder.encode(r.password()));
+        u.setDebeCambiarPassword(false);
+        // quien demuestra que controla su correo recupera el acceso aunque estuviera bloqueado (RN-01)
+        u.setIntentosFallidos(0);
+        u.setBloqueadoHasta(null);
+        u.setEstado(Usuario.ACTIVA);
+        usuarios.save(u);
+        tokens.marcarUsado(t);
+        mail.enviar(u.getCorreo(), "InterviewAI · Tu contraseña cambió",
+                "Hola " + u.getPersona().getNombres() + ",\n\n"
+                        + "La contraseña de tu cuenta de InterviewAI se cambió correctamente.\n"
+                        + "Si no fuiste tú, contacta de inmediato al administrador.");
+        return new Mensaje("Tu contraseña se cambió. Ya puedes iniciar sesión con la nueva.");
+    }
+
     // ---------------------------------------------------------------- Cuenta propia
 
     @Transactional
