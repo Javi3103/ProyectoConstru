@@ -132,10 +132,29 @@ export function Shell() {
 /** Pantallas de acceso: panel en tinta con la idea del producto y el formulario a la derecha. */
 export function MarcoAuth({ children, pie = { a: '/', texto: '← Volver al inicio' }, fondo }:
   { children: ReactNode; pie?: { a: string; texto: string } | null; fondo?: string }) {
+  if (fondo) {
+    // Variante tarjeta: imagen a la izquierda y formulario a la derecha dentro de una sola tarjeta centrada.
+    return (
+      <div className="acceso-tarjeta-fondo">
+        <div className="acceso-tarjeta">
+          <aside className="acceso-tarjeta-imagen" style={{ backgroundImage: `url(${fondo})` }}>
+            <Link to="/"><Marca /></Link>
+            <div className="acceso-tarjeta-frase">
+              <p>Ensaya la respuesta antes de que te hagan la pregunta.</p>
+              <span>Construcción y Evolución del Software · Grupo 5 · ESPE</span>
+            </div>
+          </aside>
+          <main className="acceso-tarjeta-form">
+            {children}
+          </main>
+        </div>
+        {pie && <div className="acceso-volver acceso-tarjeta-volver"><Link to={pie.a}>{pie.texto}</Link></div>}
+      </div>
+    )
+  }
   return (
     <div className="acceso">
-      <aside className={fondo ? 'acceso-panel con-imagen' : 'acceso-panel'}
-        style={fondo ? { backgroundImage: `linear-gradient(180deg, rgba(11, 24, 48, 0.55) 0%, rgba(11, 24, 48, 0) 22%, rgba(11, 24, 48, 0) 55%, rgba(11, 24, 48, 0.9) 100%), url(${fondo})` } : undefined}>
+      <aside className="acceso-panel">
         <Link to="/"><Marca /></Link>
         <div className="acceso-frase">
           <p>Ensaya la respuesta antes de que te hagan la pregunta.</p>
