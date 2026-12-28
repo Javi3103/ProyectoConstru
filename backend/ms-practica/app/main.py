@@ -9,8 +9,8 @@ from datetime import date, datetime, timedelta
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from pydantic import BaseModel
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from . import clients, service
@@ -36,9 +36,19 @@ def _bucle_mantenimiento() -> None:
             log.exception("Error en el mantenimiento de prácticas pendientes")
 
 
+def _quitar_columnas_retiradas() -> None:
+    """La autoevaluación de nerviosismo se retiró de la aplicación: borra sus columnas en bases existentes."""
+    if engine.dialect.name != "postgresql":
+        return
+    with engine.begin() as con:
+        con.execute(text("ALTER TABLE practica DROP COLUMN IF EXISTS nerviosismo_antes, "
+                         "DROP COLUMN IF EXISTS nerviosismo_despues"))
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(engine)
+    _quitar_columnas_retiradas()
     hilo = threading.Thread(target=_bucle_mantenimiento, name="reintentos", daemon=True)
     hilo.start()
     yield
@@ -72,12 +82,6 @@ def health():
 class IniciarIn(BaseModel):
     id_tipo: uuid.UUID
     id_pregunta: uuid.UUID | None = None      # opcional: pregunta elegida al buscar por tema
-    nerviosismo_antes: int | None = Field(default=None, ge=1, le=5)
-
-
-class NerviosismoIn(BaseModel):
-    nerviosismo_antes: int | None = Field(default=None, ge=1, le=5)
-    nerviosismo_despues: int | None = Field(default=None, ge=1, le=5)
 
 
 def practica_out(p: Practica, mensaje: str | None = None) -> dict:
@@ -90,8 +94,6 @@ def practica_out(p: Practica, mensaje: str | None = None) -> dict:
         "enunciado_pregunta": p.enunciado_pregunta,
         "fecha_inicio": p.fecha_inicio,
         "duracion_seg": p.duracion_seg,
-        "nerviosismo_antes": p.nerviosismo_antes,
-        "nerviosismo_despues": p.nerviosismo_despues,
         "puntaje_general": p.puntaje_general,
         "palabras_por_min": p.palabras_por_min,
         "muletillas_por_min": p.muletillas_por_min,
@@ -106,7 +108,7 @@ def practica_out(p: Practica, mensaje: str | None = None) -> dict:
 @app.post("/api/practicas", status_code=201)
 def iniciar(body: IniciarIn, db: Session = Depends(get_db), user: AuthUser = Depends(solo_postulante)):
     """RF-03: presenta una pregunta activa del tipo elegido. No devuelve los conceptos clave."""
-    p, q = service.iniciar(db, user, body.id_tipo, body.nerviosismo_antes, body.id_pregunta)
+    p, q = service.iniciar(db, user, body.id_tipo, body.id_pregunta)
     s = get_settings()
     return {
         **practica_out(p),
@@ -146,19 +148,6 @@ def reintentar(id_practica: uuid.UUID, db: Session = Depends(get_db), user: Auth
         service.marcar_fallida_por_vencimiento(db, p)
         return practica_out(p, "Pasaron 24 horas sin un análisis exitoso; inicia una nueva práctica.")
     return practica_out(p, service.procesar_analisis(db, p))
-
-
-@app.patch("/api/practicas/{id_practica}/nerviosismo")
-def nerviosismo(id_practica: uuid.UUID, body: NerviosismoIn, db: Session = Depends(get_db),
-                user: AuthUser = Depends(solo_postulante)):
-    """Autoevaluación del nerviosismo (1 a 5) antes y después de la práctica."""
-    p = service.obtener_propia(db, id_practica, user)
-    if body.nerviosismo_antes is not None:
-        p.nerviosismo_antes = body.nerviosismo_antes
-    if body.nerviosismo_despues is not None:
-        p.nerviosismo_despues = body.nerviosismo_despues
-    db.commit()
-    return practica_out(p)
 
 
 # ------------------------------------------------------------------ historial y progreso (POSTULANTE)
@@ -209,8 +198,7 @@ def progreso(tipo: uuid.UUID | None = None, db: Session = Depends(get_db),
     serie = [{
         "id_practica": p.id_practica, "fecha": p.fecha_inicio, "tipo_nombre": p.tipo_nombre,
         "puntaje_general": p.puntaje_general, "muletillas_por_min": p.muletillas_por_min,
-        "palabras_por_min": p.palabras_por_min, "nerviosismo_antes": p.nerviosismo_antes,
-        "nerviosismo_despues": p.nerviosismo_despues,
+        "palabras_por_min": p.palabras_por_min,
     } for p in filas]
 
     mejora, mensaje = None, None

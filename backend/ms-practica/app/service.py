@@ -58,8 +58,7 @@ def obtener_propia(db: Session, id_practica: uuid.UUID, user: AuthUser) -> Pract
 
 # ------------------------------------------------------------------ transiciones
 
-def iniciar(db: Session, user: AuthUser, id_tipo: uuid.UUID, nerviosismo_antes: int | None,
-            id_pregunta: uuid.UUID | None = None) -> tuple[Practica, dict]:
+def iniciar(db: Session, user: AuthUser, id_tipo: uuid.UUID, id_pregunta: uuid.UUID | None = None) -> tuple[Practica, dict]:
     verificar_cuota(db, user.id)
     try:
         if id_pregunta:
@@ -77,7 +76,7 @@ def iniciar(db: Session, user: AuthUser, id_tipo: uuid.UUID, nerviosismo_antes: 
     db.execute(delete(Practica).where(Practica.id_usuario == user.id, Practica.estado == GRABANDO))
     p = Practica(id_usuario=user.id, id_pregunta=uuid.UUID(q["id"]), id_tipo=uuid.UUID(q["idTipo"]),
                  tipo_nombre=q["tipoNombre"], enunciado_pregunta=q["enunciado"],
-                 nerviosismo_antes=nerviosismo_antes, estado=GRABANDO)
+                 estado=GRABANDO)
     db.add(p)
     db.commit()
     return p, q

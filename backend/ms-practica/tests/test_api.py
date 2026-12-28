@@ -39,7 +39,7 @@ def test_health(client):
 
 def test_flujo_completo_y_borrado_del_audio(client, falsos):
     u = Usuario()
-    r = iniciar(client, u, nerviosismo_antes=4)
+    r = iniciar(client, u)
     assert r.status_code == 201
     p = r.json()
     assert p["enunciado_pregunta"] == "¿Qué es una API REST?"
@@ -156,14 +156,13 @@ def test_rbac_y_propiedad(client):
     assert client.get("/api/practicas", headers=Usuario(mcp=True).h).status_code == 403
 
 
-def test_nerviosismo(client):
+def test_nerviosismo_retirado(client):
+    """La autoevaluación de nerviosismo ya no existe en la API."""
     u = Usuario()
-    id_p = iniciar(client, u).json()["id_practica"]
-    r = client.patch(f"/api/practicas/{id_p}/nerviosismo", headers=u.h,
-                     json={"nerviosismo_antes": 2, "nerviosismo_despues": 1})
-    assert r.json()["nerviosismo_antes"] == 2 and r.json()["nerviosismo_despues"] == 1
-    r = client.patch(f"/api/practicas/{id_p}/nerviosismo", headers=u.h, json={"nerviosismo_despues": 6})
-    assert r.status_code == 400 and "nerviosismo_despues" in r.json()["campos"]
+    p = iniciar(client, u).json()
+    assert "nerviosismo_antes" not in p and "nerviosismo_despues" not in p
+    r = client.patch(f"/api/practicas/{p['id_practica']}/nerviosismo", headers=u.h, json={"nerviosismo_antes": 2})
+    assert r.status_code in (404, 405)
 
 
 def test_historial_paginado_y_filtrado_rf11(client):
