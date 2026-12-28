@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { ApiError, api, type ApiOptions } from '../lib/api'
 import { etiquetaEstado } from '../lib/format'
+import { Building2, Eye, EyeOff, Lock, Mail, Phone, Search, User, type LucideIcon } from 'lucide-react'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -19,12 +20,37 @@ export function Boton({ variante = 'primary', sm, cargando, className, children,
 
 interface CampoBase { etiqueta: string; ayuda?: ReactNode; error?: string; className?: string }
 
-export function Campo({ etiqueta, ayuda, error, className, ...rest }: CampoBase & InputHTMLAttributes<HTMLInputElement>) {
+/** Ícono que corresponde a un campo según su tipo o autocompletado (null: sin ícono). */
+export function iconoDeCampo(type?: string, autoComplete?: string): LucideIcon | null {
+  if (type === 'password') return Lock
+  if (type === 'email') return Mail
+  if (type === 'tel') return Phone
+  if (type === 'search') return Search
+  if (autoComplete && /name/.test(autoComplete)) return User
+  if (autoComplete === 'organization') return Building2
+  return null
+}
+
+export function Campo({ etiqueta, ayuda, error, className, icono, type, ...rest }:
+  CampoBase & InputHTMLAttributes<HTMLInputElement> & { icono?: LucideIcon | null }) {
   const id = useId()
+  const [visible, setVisible] = useState(false)
+  const esPassword = type === 'password'
+  const Icono = icono === undefined ? iconoDeCampo(type, rest.autoComplete) : icono
   return (
     <div className={cx('form-group', className)}>
       <label className="form-label" htmlFor={id}>{etiqueta}</label>
-      <input id={id} {...rest} className={cx('form-input', error && 'invalid')} aria-invalid={!!error || undefined} aria-describedby={error || ayuda ? `${id}-d` : undefined} />
+      <div className={cx('campo-control', Icono && 'con-icono', esPassword && 'con-ojo')}>
+        {Icono && <Icono className="campo-icono" size={18} aria-hidden />}
+        <input id={id} {...rest} type={esPassword && visible ? 'text' : type}
+          className={cx('form-input', error && 'invalid')} aria-invalid={!!error || undefined} aria-describedby={error || ayuda ? `${id}-d` : undefined} />
+        {esPassword && (
+          <button type="button" className="campo-ojo" onClick={() => setVisible((v) => !v)}
+            aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={visible} aria-controls={id}>
+            {visible ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+          </button>
+        )}
+      </div>
       {(error || ayuda) && <div id={`${id}-d`} className={error ? 'field-error' : 'field-help'}>{error ?? ayuda}</div>}
     </div>
   )
