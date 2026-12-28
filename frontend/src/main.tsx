@@ -6,6 +6,7 @@ import App from './App'
 import './styles/prototipo.css'
 import './styles/app.css'
 import './styles/tema.css'
+import './styles/adaptable.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

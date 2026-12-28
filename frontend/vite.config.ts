@@ -9,7 +9,12 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': { target: process.env.GATEWAY_URL ?? 'https://localhost:8443', changeOrigin: true, secure: false },
+      // Para el navegador la API está en su mismo origen (como detrás de Nginx): se quita Origin para que el
+      // CORS del gateway, configurado con FRONTEND_URL, no rechace las peticiones del servidor de desarrollo.
+      '/api': {
+        target: process.env.GATEWAY_URL ?? 'https://localhost:8443', changeOrigin: true, secure: false,
+        configure: (proxy) => proxy.on('proxyReq', (req) => req.removeHeader('origin')),
+      },
     },
   },
 })

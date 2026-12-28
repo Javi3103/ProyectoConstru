@@ -1,0 +1,110 @@
+/* ===============================================================
+   Diseño adaptable y acabado profesional. Se carga al final: solo
+   ajusta lo existente (celular ≤ 720 px, tablet ≤ 900 px, escritorio).
+   =============================================================== */
+
+:root {
+  --shadow-sm: 0 1px 2px rgba(27, 42, 65, 0.05);
+  --shadow-md: 0 4px 14px -6px rgba(27, 42, 65, 0.14);
+}
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+img, svg, video { max-width: 100%; }
+
+/* ---------- Superficies: borde fino + sombra leve ---------- */
+.card, .metric-box, .question-box, .recording-panel, .status-card { box-shadow: var(--shadow-sm); }
+a.card:hover, .card-link:hover { box-shadow: var(--shadow-md); border-color: rgba(27, 42, 65, 0.22); }
+.metric-value { font-variant-numeric: tabular-nums; line-height: 1.1; }
+.badge { white-space: nowrap; }
+
+/* ---------- Escritorio: ancho de lectura cómodo en monitores grandes ---------- */
+.main-wrapper > * { max-width: 1240px; }
+@media (min-width: 1600px) { .main-wrapper { padding-left: 3.5rem; padding-right: 3.5rem; } }
+
+/* Barra lateral con desplazamiento propio si el menú no cabe en pantallas bajas */
+.sidebar-nav { overflow-y: auto; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 900px) {
+  .main-wrapper { padding: 1.25rem 1.25rem 3rem; }
+  .mobile-bar { padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top)); }
+  .sidebar { width: min(300px, 86vw); }
+  .page-head { align-items: stretch; gap: 0.85rem; margin-bottom: 1.5rem; }
+  .page-head > div:last-child:not(:first-child) { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .metrics-row > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .cards-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+}
+
+/* ---------- Tablas como tarjetas en tablet y celular ---------- */
+@media (max-width: 900px) {
+  /* Tablas → tarjetas apiladas: el nombre de la columna va a la izquierda de cada dato */
+  .table-container { overflow-x: visible; border: none; background: transparent; border-radius: 0; }
+  .card-flush .table-container { padding: 0.75rem; }
+  .clean-table, .clean-table tbody, .clean-table tr, .clean-table td { display: block; width: 100%; }
+  .clean-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .clean-table tbody tr {
+    background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md);
+    padding: 0.25rem 0.95rem; margin-bottom: 0.75rem; box-shadow: var(--shadow-sm);
+  }
+  .clean-table tbody tr:last-child { margin-bottom: 0; }
+  .clean-table tbody tr td {
+    position: relative; min-height: 2.6rem; --etiqueta: clamp(104px, 34%, 190px); padding: 0.6rem 0 0.6rem var(--etiqueta);
+    border-bottom: 1px solid var(--border-color); white-space: normal !important; text-align: left; overflow-wrap: anywhere;
+  }
+  .clean-table tbody tr td:last-child { border-bottom: none; }
+  .clean-table tbody tr td::before {
+    content: attr(data-label); position: absolute; left: 0; top: 0.65rem; width: calc(var(--etiqueta) - 0.75rem);
+    font-size: 0.78rem; font-weight: 600; line-height: 1.3; color: var(--text-muted);
+  }
+  .clean-table tbody tr td[data-label=""], .clean-table tbody tr td:first-child:has(> strong) { padding-left: 0; }
+  .clean-table tbody tr td[data-label=""]::before, .clean-table tbody tr td:first-child:has(> strong)::before { display: none; }
+  .clean-table tbody tr td:first-child:has(> strong) { font-size: 1rem; padding-top: 0.85rem; }
+  .clean-table tbody tr td:empty { display: none; }
+  .clean-table tbody tr:hover td { background: transparent; }
+  .clean-table tbody tr td.actions-cell { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .clean-table tbody tr td.actions-cell:empty { display: none; }
+  .actions-cell .btn + .btn { margin-left: 0; }
+  .clean-table tfoot, .clean-table tfoot tr, .clean-table tfoot td { display: block; }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 720px) {
+  .page-title { font-size: 1.5rem; }
+  .page-description { font-size: 0.95rem; }
+
+  /* Acciones principales de la cabecera a todo el ancho, fáciles de tocar */
+  .page-head .btn { flex: 1 1 auto; justify-content: center; }
+
+  /* Métricas compactas en dos columnas */
+  .metric-box { padding: 1rem; }
+  .metric-title { font-size: 0.8rem; line-height: 1.3; }
+  .metric-value { font-size: 1.6rem; }
+  .metric-hint { font-size: 0.72rem; }
+
+  .card { padding: 1.1rem; }
+  .card-flush { padding: 0; }
+  .card-flush-head { padding: 1rem 1.1rem; }
+
+  /* Filtros: cada control ocupa el ancho disponible (los anchos fijos en línea se anulan en celular) */
+  .filter-bar, .filter-group { width: 100%; max-width: none !important; }
+  .filter-group > .form-input, .filter-group > .form-select { flex: 1 1 100% !important; width: 100% !important; min-width: 0; }
+  .form-input, .form-select, .form-textarea { font-size: 16px; } /* evita el zoom automático de iOS */
+
+  /* Paginación y avisos */
+  .pagination-wrap { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+  .pagination { flex-wrap: wrap; gap: 0.35rem; }
+
+  /* Ventanas emergentes como hoja inferior a todo el ancho */
+  dialog.modal-box-clean { width: 100% !important; max-width: 100% !important; margin: auto 0 0; border-radius: 16px 16px 0 0; max-height: 92dvh; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+  .modal-actions { flex-direction: column-reverse; }
+  .modal-actions .btn { width: 100%; justify-content: center; }
+  .request-actions { flex-wrap: wrap; }
+  .request-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+@media (max-width: 380px) {
+  .metrics-row { grid-template-columns: 1fr; }
+  .main-wrapper { padding-left: 0.9rem; padding-right: 0.9rem; }
+}

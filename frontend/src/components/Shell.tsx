@@ -1,4 +1,5 @@
-import { Component, useEffect, useState, type ReactNode } from 'react'
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react'
+import { observarTablas } from '../lib/etiquetasTabla'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { etiquetaRol, iniciales } from '../lib/format'
@@ -81,7 +82,9 @@ export function Shell() {
   const { usuario, salir } = useAuth()
   const [abierto, setAbierto] = useState(false)
   const loc = useLocation()
+  const principal = useRef<HTMLElement>(null)
   useEffect(() => setAbierto(false), [loc.pathname])
+  useEffect(() => (principal.current ? observarTablas(principal.current) : undefined), [usuario])
   if (!usuario) return null
   const menu = MENU[usuario.rol]
 
@@ -119,7 +122,7 @@ export function Shell() {
         </div>
       </aside>
 
-      <main className="main-wrapper" id="contenido">
+      <main className="main-wrapper" id="contenido" ref={principal}>
         <LimiteErrores key={loc.pathname}><Outlet /></LimiteErrores>
       </main>
     </div>
