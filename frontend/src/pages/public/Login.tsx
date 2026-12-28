@@ -5,6 +5,7 @@ import { API_URL, ApiError, api } from '../../lib/api'
 import { CabeceraAuth, MarcoAuth } from '../../components/Shell'
 import { Aviso, Boton, Campo, mensajeDe } from '../../components/ui'
 import type { LoginResponse } from '../../types'
+import fondoAcceso from '../../assets/fondo-acceso.png'
 
 export default function Login() {
   const { usuario, iniciar, aviso, limpiarAviso } = useAuth()
@@ -40,7 +41,7 @@ export default function Login() {
 
   const sinVerificar = error?.status === 403 && /verific/i.test(error.message)
   return (
-    <MarcoAuth>
+    <MarcoAuth fondo={fondoAcceso}>
       <div className="auth-card">
         <CabeceraAuth titulo="Iniciar Sesión" descripcion="Ingresa tus credenciales para acceder a la plataforma" />
         {aviso && <Aviso tipo="info" onCerrar={limpiarAviso}>{aviso}</Aviso>}

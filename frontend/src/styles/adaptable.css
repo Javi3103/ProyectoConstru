@@ -172,3 +172,15 @@ input::-ms-reveal, input::-ms-clear { display: none; }
   .acceso-main .auth-card { padding: 1.5rem 1.15rem; border-radius: 14px; }
   .acceso-main .auth-header h1 { font-size: 1.7rem; }
 }
+
+/* ---------- Panel de acceso con imagen (Iniciar sesión) ---------- */
+.acceso-panel.con-imagen {
+  background-color: #0b1830;
+  background-size: cover;
+  background-position: center 55%;
+  background-repeat: no-repeat;
+}
+.acceso-panel.con-imagen .acceso-ondas { display: none; }
+.acceso-panel.con-imagen .acceso-frase { margin: auto 0 1.5rem; }
+.acceso-panel.con-imagen .acceso-frase p:first-child { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
+.acceso-panel.con-imagen .acceso-pie { color: rgba(255, 255, 255, 0.7); }
