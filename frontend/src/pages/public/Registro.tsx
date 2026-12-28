@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, api } from '../../lib/api'
 import { CabeceraAuth, MarcoAuth } from '../../components/Shell'
 import { Aviso, Boton, Campo, mensajeDe } from '../../components/ui'
+import fondoRegistro from '../../assets/fondo-registro.png'
 
 export default function Registro() {
   const nav = useNavigate()
@@ -38,7 +39,7 @@ export default function Registro() {
   }
 
   return (
-    <MarcoAuth>
+    <MarcoAuth fondo={fondoRegistro} fraseArriba>
       <div className="auth-card">
         <CabeceraAuth titulo="Crear Cuenta" descripcion="Regístrate para comenzar a practicar entrevistas" />
         {error && <Aviso>{error}</Aviso>}

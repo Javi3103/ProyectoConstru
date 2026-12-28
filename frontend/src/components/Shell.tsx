@@ -130,14 +130,14 @@ export function Shell() {
 }
 
 /** Pantallas de acceso: panel en tinta con la idea del producto y el formulario a la derecha. */
-export function MarcoAuth({ children, pie = { a: '/', texto: '← Volver al inicio' }, fondo }:
-  { children: ReactNode; pie?: { a: string; texto: string } | null; fondo?: string }) {
+export function MarcoAuth({ children, pie = { a: '/', texto: '← Volver al inicio' }, fondo, fraseArriba = false }:
+  { children: ReactNode; pie?: { a: string; texto: string } | null; fondo?: string; fraseArriba?: boolean }) {
   if (fondo) {
     // Variante tarjeta: imagen a la izquierda y formulario a la derecha dentro de una sola tarjeta centrada.
     return (
       <div className="acceso-tarjeta-fondo">
         <div className="acceso-tarjeta">
-          <aside className="acceso-tarjeta-imagen" style={{ backgroundImage: `url(${fondo})` }}>
+          <aside className={cx('acceso-tarjeta-imagen', fraseArriba && 'frase-arriba')} style={{ backgroundImage: `url(${fondo})` }}>
             <Link to="/"><Marca /></Link>
             <div className="acceso-tarjeta-frase">
               <p>Ensaya la respuesta antes de que te hagan la pregunta.</p>
