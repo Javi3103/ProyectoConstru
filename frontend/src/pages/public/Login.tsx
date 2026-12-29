@@ -41,7 +41,7 @@ export default function Login() {
 
   const sinVerificar = error?.status === 403 && /verific/i.test(error.message)
   return (
-    <MarcoAuth fondo={fondoAcceso}>
+    <MarcoAuth fondo={fondoAcceso} fraseArriba>
       <div className="auth-card">
         <CabeceraAuth titulo="Iniciar Sesión" descripcion="Ingresa tus credenciales para acceder a la plataforma" />
         {aviso && <Aviso tipo="info" onCerrar={limpiarAviso}>{aviso}</Aviso>}

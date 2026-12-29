@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { CabeceraAuth, MarcoAuth } from '../../components/Shell'
 import { Aviso, Boton, Campo, mensajeDe } from '../../components/ui'
+import fondoRecuperar from '../../assets/fondo-recuperar.png'
 
 /** Paso 1 de "Olvidé mi contraseña": pide el correo y envía el enlace (vence en 30 min). */
 export default function RecuperarPassword() {
@@ -27,7 +28,7 @@ export default function RecuperarPassword() {
   }
 
   return (
-    <MarcoAuth pie={{ a: '/login', texto: '← Volver al inicio de sesión' }}>
+    <MarcoAuth fondo={fondoRecuperar} fraseArriba pie={{ a: '/login', texto: '← Volver al inicio de sesión' }}>
       <div className="auth-card" style={{ maxWidth: 480 }}>
         {enviado ? (
           <div style={{ textAlign: 'center' }}>

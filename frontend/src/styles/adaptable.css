@@ -221,7 +221,7 @@ input::-ms-reveal, input::-ms-clear { display: none; }
 }
 
 /* Imagen con la ilustración abajo (Crear cuenta): la frase va arriba, junto al logo. */
-.acceso-tarjeta-imagen.frase-arriba { justify-content: flex-start; gap: 2rem; background-position: center bottom; }
+.acceso-tarjeta-imagen.frase-arriba { justify-content: flex-start; gap: 2rem; min-height: 660px; background-position: center bottom; }
 .acceso-tarjeta-imagen.frase-arriba::before {
   background: linear-gradient(180deg, rgba(11, 24, 48, 0.7) 0%, rgba(11, 24, 48, 0.25) 35%, rgba(11, 24, 48, 0) 55%);
 }
